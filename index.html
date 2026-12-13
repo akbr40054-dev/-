@@ -44,24 +44,26 @@
                     </svg>
                 </div>
                 <div>
-                    <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">دستیار هوشمند حضور و غیاب کلاس</h1>
+                    <h1 id="header-main-title" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">دستیار هوشمند حضور و غیاب کلاس</h1>
                     <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500 mt-0.5">
                         <span id="jalali-date-badge" class="font-medium text-indigo-600">امروز</span>
                         <span>•</span>
                         <span id="live-clock-badge" class="font-bold text-slate-700">--:--:--</span>
-                        <span>•</span>
-                        <span>آمار کلاس: <strong class="text-slate-700" id="header-total-count">۳۵</strong> نفر</span>
+                        <span id="header-total-wrapper" class="inline-flex items-center gap-2">
+                            <span>•</span>
+                            <span>آمار کلاس: <strong class="text-slate-700" id="header-total-count">۳۵</strong> نفر</span>
+                        </span>
                     </div>
                 </div>
             </div>
 
-            <!-- دکمه جابجایی سریع بین پنل معلم و نمای دانش‌آموز -->
-            <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
+            <!-- دکمه جابجایی سریع بین پنل معلم و پیش‌نمایش دانش‌آموز (در لینک دانش‌آموز کاملاً پنهان می‌شود) -->
+            <div id="view-switcher-box" class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
                 <button id="btn-switch-teacher" onclick="switchAppView('teacher')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-xs">
                     پنل معلم
                 </button>
                 <button id="btn-switch-student" onclick="switchAppView('student')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
-                    <span>صفحه دانش‌آموز</span>
+                    <span>پیش‌نمایش دانش‌آموز</span>
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 </button>
             </div>
@@ -351,9 +353,9 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
                     </div>
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-900">لینک ثبت حضور دانش‌آموزان (بدون نیاز به فیلترشکن)</h2>
+                        <h2 class="text-base font-extrabold text-slate-900">لینک اختصاصی ثبت حضور دانش‌آموزان (فقط فرم دانش‌آموز)</h2>
                         <p class="text-xs sm:text-sm text-slate-500 mt-1 leading-relaxed">
-                            این لینک شامل بازه زمانی انتخاب‌شده شما (مثلاً <strong id="link-desc-window">۰۸:۰۰ تا ۰۸:۰۵</strong>) است. دانش‌آموز با باز کردن آن نام خود را می‌نویسد و حضورش ثبت می‌شود.
+                            این لینک فقط صفحه ثبت حضور را باز می‌کند و <strong>دانش‌آموز هیچ دسترسی به پنل معلم یا لیست غایبین ندارد</strong>. بازه زمانی (<strong id="link-desc-window">۰۸:۰۰ تا ۰۸:۰۵</strong>) نیز درون آن تنظیم شده است.
                         </p>
                     </div>
                 </div>
@@ -375,7 +377,7 @@
 
                 <!-- جعبه لینک قابل کپی -->
                 <div class="space-y-2">
-                    <label class="block text-xs font-bold text-slate-600">لینک مستقیم صفحه دانش‌آموز:</label>
+                    <label class="block text-xs font-bold text-slate-600">لینک مستقیم و قفل‌شده دانش‌آموز:</label>
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input type="text" id="student-share-url" readonly class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 dir-ltr text-left">
                         <button onclick="copyStudentLink()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition active:scale-95 shrink-0">
@@ -388,17 +390,17 @@
                     <!-- هشدار خودکار در صورتی که برنامه در پیش‌نمایش لوکال باز شده باشد -->
                     <div id="local-preview-warning" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-2 leading-6">
                         <div class="font-extrabold flex items-center gap-1.5">
-                            <span>⚠️ چرا لینک مستقیم در گوشی بچه‌ها باز نمی‌شود؟</span>
+                            <span>⚠️ نکته درباره اجرا در محیط پیش‌نمایش:</span>
                         </div>
                         <p>
-                            چون الان این برنامه داخل صفحه پیش‌نمایش خصوصی یا فایل آفلاین باز شده و هنوز روی اینترنت عمومی قرار نگرفته است! برای اینکه <strong>بدون نیاز به فیلترشکن</strong> روی گوشی همه دانش‌آموزان باز شود، یکی از ۲ راه زیر را انتخاب کنید:
+                            وقتی این فایل را روی اینترنت (مثل GitHub Pages) قرار دهید، لینک بالا مستقیماً فقط فرم دانش‌آموز را باز می‌کند. همچنین می‌توانید همین الان فایل تک‌صفحه‌ای مخصوص دانش‌آموز (بدون پنل معلم) را دانلود کنید:
                         </p>
                         <div class="flex flex-wrap gap-2 pt-1">
                             <button onclick="downloadStudentStandaloneFile()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs transition">
-                                دانلود فایل فرم دانش‌آموز (ارسال در شاد/ایتا/بله)
+                                دانلود فایل مستقل دانش‌آموز (بدون پنل معلم)
                             </button>
                             <button onclick="switchTeacherTab('smart')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold transition">
-                                روش سریع پیام در گروه (بدون نیاز به لینک)
+                                روش سریع پیام در گروه
                             </button>
                         </div>
                     </div>
@@ -416,7 +418,7 @@
                         تنظیمات پیشرفته: اتصال کد اتاق برای همگام‌سازی آنلاین بین گوشی‌ها (اختیاری)
                     </summary>
                     <div class="mt-3 space-y-2.5 text-xs text-slate-600">
-                        <p>اگر فایل را روی هاست ایرانی (مثل لیارا) قرار داده‌اید و می‌خواهید وقتی دانش‌آموز روی گوشی خودش حضور زد همزمان در گوشی شما ثبت شود، یک کد اتاق دلخواه بسازید:</p>
+                        <p>اگر فایل را روی اینترنت قرار داده‌اید و می‌خواهید وقتی دانش‌آموز روی گوشی خودش حضور زد همزمان در گوشی شما ثبت شود، یک کد اتاق دلخواه بسازید:</p>
                         <div class="flex flex-wrap gap-2">
                             <input type="text" id="sync-room-code" placeholder="مثلاً: class-1405" oninput="updateShareLink()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono text-xs">
                             <button onclick="generateRandomRoom()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">ساخت کد تصادفی</button>
@@ -620,14 +622,14 @@
         ];
 
         /* ================================================================
-         * ۲. وضعیت داخلی برنامه (In-Memory State + همگام‌سازی اختیاری ابری)
+         * ۲. وضعیت داخلی برنامه
          * ================================================================ */
         let students = DEFAULT_STUDENTS.map(s => ({ ...s }));
-        // نگهداری وضعیت هر دانش‌آموز: { [studentId]: { status: 'absent'|'excused'|'present'|'late', time: '', method: '', note: '' } }
         let attendanceMap = {};
         let currentFilter = 'all';
         let rollCallIndex = 0;
         let selectedStudentIdForCheckin = null;
+        let isStudentLockedMode = false; // قفل کردن کامل دسترسی به پنل معلم در لینک دانش‌آموز
 
         // تنظیمات حالت کلاس و زمان‌بندی چرخشی
         let classMode = 'inperson'; // 'inperson' | 'virtual'
@@ -779,17 +781,18 @@
             const virtualBtn = document.getElementById('mode-btn-virtual');
             const rollcallSec = document.getElementById('rollcall-section');
 
-            if (mode === 'inperson') {
-                inpersonBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs';
-                virtualBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900';
-                rollcallSec.classList.remove('hidden');
-            } else {
-                virtualBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs';
-                inpersonBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900';
-                rollcallSec.classList.add('hidden');
+            if (inpersonBtn && virtualBtn && rollcallSec) {
+                if (mode === 'inperson') {
+                    inpersonBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs';
+                    virtualBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900';
+                    rollcallSec.classList.remove('hidden');
+                } else {
+                    virtualBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs';
+                    inpersonBtn.className = 'px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900';
+                    rollcallSec.classList.add('hidden');
+                }
             }
 
-            // اعمال نوبت متناظر با حالت انتخاب‌شده
             const preset = activeShiftPreset === 2 ? 2 : 1;
             applyShiftPreset(preset);
         }
@@ -800,25 +803,28 @@
             windowStart = cfg.start;
             windowEnd = cfg.end;
 
-            document.getElementById('window-start-input').value = windowStart;
-            document.getElementById('window-end-input').value = windowEnd;
+            const wsInput = document.getElementById('window-start-input');
+            const weInput = document.getElementById('window-end-input');
+            if (wsInput) wsInput.value = windowStart;
+            if (weInput) weInput.value = windowEnd;
 
-            // به‌روزرسانی ظاهر دکمه‌های نوبت
             const btn1 = document.getElementById('shift-btn-1');
             const btn2 = document.getElementById('shift-btn-2');
-            btn1.textContent = SHIFT_CONFIGS[classMode][1].label;
-            btn2.textContent = SHIFT_CONFIGS[classMode][2].label;
+            if (btn1 && btn2) {
+                btn1.textContent = SHIFT_CONFIGS[classMode][1].label;
+                btn2.textContent = SHIFT_CONFIGS[classMode][2].label;
 
-            if (presetNum === 1) {
-                btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
-                btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
-            } else {
-                btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
-                btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+                if (presetNum === 1) {
+                    btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+                    btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+                } else {
+                    btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+                    btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+                }
             }
 
             updateLiveTimeUI();
-            updateShareLink();
+            if (!isStudentLockedMode) updateShareLink();
         }
 
         function rotateNextWeekShift() {
@@ -852,23 +858,31 @@
 
             const rangeFa = `${toPersianDigits(windowStart)} تا ${toPersianDigits(windowEnd)}`;
             studentWindowBadge.textContent = `مهلت: ${rangeFa}`;
-            document.getElementById('link-desc-window').textContent = rangeFa;
-            document.getElementById('smart-deadline-label').textContent = toPersianDigits(windowEnd);
+            const linkDesc = document.getElementById('link-desc-window');
+            if (linkDesc) linkDesc.textContent = rangeFa;
+            const smartDeadline = document.getElementById('smart-deadline-label');
+            if (smartDeadline) smartDeadline.textContent = toPersianDigits(windowEnd);
 
             if (st.phase === 'before') {
-                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
-                textEl.textContent = `${toPersianDigits(st.diffMinutes)} دقیقه تا شروع مهلت (${rangeFa})`;
+                if (pill && textEl) {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
+                    textEl.textContent = `${toPersianDigits(st.diffMinutes)} دقیقه تا شروع مهلت (${rangeFa})`;
+                }
                 studentBanner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center';
                 studentBanner.textContent = `هنوز ساعت شروع نرسیده است (${toPersianDigits(st.diffMinutes)} دقیقه مانده تا ${toPersianDigits(windowStart)}).`;
             } else if (st.phase === 'active') {
                 const secsLeft = 60 - now.getSeconds();
-                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold';
-                textEl.textContent = `مهلت فعال (${rangeFa}) • ${toPersianDigits(st.remainingMinutes)} دقیقه و ${toPersianDigits(secsLeft)} ثانیه مانده`;
+                if (pill && textEl) {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold';
+                    textEl.textContent = `مهلت فعال (${rangeFa}) • ${toPersianDigits(st.remainingMinutes)} دقیقه و ${toPersianDigits(secsLeft)} ثانیه مانده`;
+                }
                 studentBanner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center';
                 studentBanner.textContent = `مهلت ثبت حضور باز است (${toPersianDigits(st.remainingMinutes)} دقیقه باقی‌مانده).`;
             } else {
-                pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold';
-                textEl.textContent = `مهلت اصلی (${rangeFa}) تمام شد • ${toPersianDigits(st.lateMinutes)} دقیقه گذشته`;
+                if (pill && textEl) {
+                    pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold';
+                    textEl.textContent = `مهلت اصلی (${rangeFa}) تمام شد • ${toPersianDigits(st.lateMinutes)} دقیقه گذشته`;
+                }
                 if (afterWindowAction === 'block') {
                     studentBanner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold text-center';
                     studentBanner.textContent = `مهلت ثبت حضور (${rangeFa}) به پایان رسیده و فرم بسته شده است.`;
@@ -892,7 +906,9 @@
             }
 
             attendanceMap[studentId] = { status, time, method, note };
-            renderAll();
+            if (!isStudentLockedMode) {
+                renderAll();
+            }
             syncToCloudIfEnabled();
         }
 
@@ -915,7 +931,8 @@
         }
 
         function renderRollCallCard() {
-            if (!students.length) return;
+            const progEl = document.getElementById('rollcall-progress');
+            if (!students.length || !progEl) return;
             if (rollCallIndex < 0) rollCallIndex = 0;
             if (rollCallIndex >= students.length) rollCallIndex = students.length - 1;
 
@@ -929,7 +946,7 @@
                         ? `غایب موجه ${rec.note ? `(${rec.note})` : ''}`
                         : 'غایب / ثبت نشده';
 
-            document.getElementById('rollcall-progress').textContent = `نفر ${toPersianDigits(rollCallIndex + 1)} از ${toPersianDigits(students.length)}`;
+            progEl.textContent = `نفر ${toPersianDigits(rollCallIndex + 1)} از ${toPersianDigits(students.length)}`;
             document.getElementById('rollcall-student-num').textContent = `ردیف ${toPersianDigits(s.id)}`;
             document.getElementById('rollcall-student-name').textContent = `${s.firstName} ${s.lastName}`;
             document.getElementById('rollcall-current-status').textContent = `وضعیت فعلی: ${statusText}`;
@@ -974,7 +991,9 @@
          * ۶. رندر آمار، خلاصه غایبین و جدول اصلی
          * ================================================================ */
         function renderAll() {
-            document.getElementById('header-total-count').textContent = toPersianDigits(students.length);
+            if (isStudentLockedMode) return;
+            const totalBadge = document.getElementById('header-total-count');
+            if (totalBadge) totalBadge.textContent = toPersianDigits(students.length);
             renderStats();
             renderAbsentSummary();
             renderRoster();
@@ -1258,9 +1277,32 @@
         }
 
         /* ================================================================
-         * ۸. تب‌ها و جابجایی بین پنل معلم و صفحه دانش‌آموز
+         * ۸. تب‌ها و جابجایی بین پنل معلم و صفحه دانش‌آموز (با قفل امنیتی)
          * ================================================================ */
+        function lockToStudentOnlyView() {
+            isStudentLockedMode = true;
+            // حذف کامل پنل معلم و دکمه‌های جابجایی از صفحه تا دانش‌آموز به هیچ وجه به پنل معلم دسترسی نداشته باشد
+            const teacherView = document.getElementById('teacher-view');
+            if (teacherView) teacherView.remove();
+
+            const switcherBox = document.getElementById('view-switcher-box');
+            if (switcherBox) switcherBox.remove();
+
+            const totalWrapper = document.getElementById('header-total-wrapper');
+            if (totalWrapper) totalWrapper.remove();
+
+            const headerTitle = document.getElementById('header-main-title');
+            if (headerTitle) headerTitle.textContent = 'سامانه ثبت حضور دانش‌آموزان';
+
+            const studentView = document.getElementById('student-view');
+            if (studentView) studentView.classList.remove('hidden');
+
+            updateLiveTimeUI();
+        }
+
         function switchAppView(view) {
+            if (isStudentLockedMode) return;
+
             const teacherView = document.getElementById('teacher-view');
             const studentView = document.getElementById('student-view');
             const btnT = document.getElementById('btn-switch-teacher');
@@ -1306,7 +1348,10 @@
             const radio = document.querySelector('input[name="after-window-action"]:checked');
             afterWindowAction = radio ? radio.value : 'late';
 
-            const baseUrl = window.location.href.split('#')[0].split('?')[0];
+            let baseUrl = window.location.origin + window.location.pathname;
+            if (!baseUrl || baseUrl === 'null' || baseUrl.startsWith('blob:') || baseUrl.startsWith('file:')) {
+                baseUrl = window.location.href.split('#')[0].split('?')[0];
+            }
             const isLocalOrSandbox = !baseUrl.startsWith('http') ||
                 baseUrl.includes('localhost') ||
                 baseUrl.includes('127.0.0.1') ||
@@ -1334,7 +1379,7 @@
             const room = document.getElementById('sync-room-code').value.trim();
             if (room) params.set('room', room);
 
-            const fullUrl = `${baseUrl}?${params.toString()}`;
+            const fullUrl = `${baseUrl}?${params.toString()}#student`;
             document.getElementById('student-share-url').value = fullUrl;
 
             const inviteText = `سلام دانش‌آموزان عزیز 🌷\nلطفاً برای ثبت حضور در کلاس ${getClassModeLabel()} (${title || 'جلسه امروز'})، در بازه ساعت ${toPersianDigits(windowStart)} تا ${toPersianDigits(windowEnd)} وارد لینک زیر شوید و نام خود را ثبت کنید:\n🔗 ${fullUrl}`;
@@ -1345,12 +1390,16 @@
         function downloadStudentStandaloneFile() {
             updateShareLink();
             const cloneDoc = document.documentElement.cloneNode(true);
-            // قفل کردن نسخه دانلودی روی نمای دانش‌آموز تا وقتی بچه‌ها باز می‌کنند مستقیم فرم حضور را ببینند
+            // حذف کامل پنل معلم و دکمه‌های تغییر وضعیت از فایل خروجی دانش‌آموز
             const teacherView = cloneDoc.querySelector('#teacher-view');
+            const switcherBox = cloneDoc.querySelector('#view-switcher-box');
+            const totalWrapper = cloneDoc.querySelector('#header-total-wrapper');
             const studentView = cloneDoc.querySelector('#student-view');
-            const switchBtns = cloneDoc.querySelector('#btn-switch-teacher')?.parentElement;
+            const headerTitle = cloneDoc.querySelector('#header-main-title');
             if (teacherView) teacherView.remove();
-            if (switchBtns) switchBtns.remove();
+            if (switcherBox) switcherBox.remove();
+            if (totalWrapper) totalWrapper.remove();
+            if (headerTitle) headerTitle.textContent = 'سامانه ثبت حضور دانش‌آموزان';
             if (studentView) studentView.classList.remove('hidden');
 
             const htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
@@ -1361,13 +1410,13 @@
             a.download = `فرم_حضور_کلاس.html`;
             a.click();
             URL.revokeObjectURL(url);
-            showToast('فایل فرم دانش‌آموز دانلود شد! می‌توانید آن را مستقیماً در شاد، ایتا یا بله بفرستید.', 'success');
+            showToast('فایل مستقل دانش‌آموز (بدون پنل معلم) دانلود شد!', 'success');
         }
 
         function copyStudentLink() {
             updateShareLink();
             const url = document.getElementById('student-share-url').value;
-            copyTextToClipboard(url, 'لینک صفحه دانش‌آموز کپی شد!');
+            copyTextToClipboard(url, 'لینک اختصاصی دانش‌آموز کپی شد!');
         }
 
         function copyInviteMessage() {
@@ -1443,7 +1492,6 @@
         }
 
         async function submitStudentCheckin() {
-            // اگر کاربر مستقیم تایپ کرده و از لیست کلیک نکرده باشد، تطبیق دقیق را بررسی می‌کنیم
             if (!selectedStudentIdForCheckin) {
                 const typed = compactPersian(document.getElementById('student-name-input').value);
                 const exactMatches = students.filter(s => compactPersian(`${s.firstName}${s.lastName}`) === typed);
@@ -1516,7 +1564,6 @@
             const ambiguousItems = [];
 
             lines.forEach(line => {
-                // تشخیص اختیاری ساعت پیام در متن برای ثبت تاخیر پس از پایان مهلت
                 let detectedStatus = 'present';
                 let lateNote = '';
                 if (checkLateTime) {
@@ -1530,7 +1577,6 @@
                     }
                 }
 
-                // پاک‌سازی کلمات اضافه و ساعت
                 let cleaned = normalizePersian(line).replace(/\b[0-2]?\d:[0-5]\d\b/g, ' ');
                 stopWords.forEach(sw => {
                     cleaned = cleaned.replace(new RegExp(`(^|\\s)${sw}(?=\\s|$)`, 'g'), ' ');
@@ -1540,7 +1586,6 @@
 
                 const compactLine = compactPersian(cleaned);
 
-                // ۱) تطبیق کامل نام و نام خانوادگی
                 const fullMatches = students.filter(s => {
                     const full = compactPersian(`${s.firstName}${s.lastName}`);
                     return compactLine.includes(full) || full === compactLine;
@@ -1552,7 +1597,6 @@
                     return;
                 }
 
-                // ۲) تطبیق بر اساس نام خانوادگی
                 const lastMatches = students.filter(s => {
                     const ln = compactPersian(s.lastName);
                     return ln.length >= 3 && (compactLine.includes(ln) || ln.includes(compactLine));
@@ -1566,7 +1610,6 @@
                 }
             });
 
-            // نمایش تشابه اسمی‌ها (مثلاً دو نفر با فامیلی خلیلی یا بهرامی)
             const ambBox = document.getElementById('ambiguous-matches-box');
             const ambList = document.getElementById('ambiguous-matches-list');
             if (ambiguousItems.length > 0) {
@@ -1664,16 +1707,17 @@
         /* ================================================================
          * ۱۳. همگام‌سازی اختیاری بین دستگاه‌ها با کد اتاق
          * ================================================================ */
+        let activeRoomCode = '';
         async function syncToCloudIfEnabled() {
-            const room = document.getElementById('sync-room-code')?.value.trim();
+            const roomInput = document.getElementById('sync-room-code');
+            const room = (roomInput ? roomInput.value.trim() : '') || activeRoomCode;
             if (!room) return;
             try {
-                await fetch(`https://kvdb.io/A2x9 attendance_${encodeURIComponent(room)}`.replace(' ', '_'), {
+                await fetch(`https://kvdb.io/A2x9_attendance_${encodeURIComponent(room)}`, {
                     method: 'POST',
                     body: JSON.stringify({ attendanceMap, updatedAt: Date.now() })
                 });
             } catch (e) {
-                // در صورت آفلاین بودن یا عدم دسترسی، برنامه بدون خطا به صورت محلی کار می‌کند
             }
         }
 
@@ -1685,31 +1729,48 @@
             document.getElementById('jalali-date-badge').textContent = todayStr;
             document.getElementById('student-view-date').textContent = todayStr;
 
-            // خواندن پارامترهای URL در صورتی که لینک توسط معلم برای دانش‌آموز ارسال شده باشد
-            const params = new URLSearchParams(window.location.search);
+            const searchPart = window.location.search || (window.location.hash.includes('?') ? '?' + window.location.hash.split('?')[1] : '');
+            const params = new URLSearchParams(searchPart);
+            const isStudentUrl = params.get('mode') === 'student' || window.location.hash.includes('student');
+
             const urlClassMode = params.get('cm');
             if (urlClassMode === 'virtual' || urlClassMode === 'inperson') {
-                setClassMode(urlClassMode);
-            } else {
-                setClassMode('inperson');
+                classMode = urlClassMode;
             }
 
             if (params.get('ws')) {
                 windowStart = params.get('ws');
-                document.getElementById('window-start-input').value = windowStart;
             }
             if (params.get('we')) {
                 windowEnd = params.get('we');
-                document.getElementById('window-end-input').value = windowEnd;
             }
             if (params.get('aw')) {
                 afterWindowAction = params.get('aw');
+            }
+            if (params.get('title')) {
+                document.getElementById('student-view-session-title').textContent = params.get('title');
+            }
+            if (params.get('room')) {
+                activeRoomCode = params.get('room');
+            }
+
+            // اگر دانش‌آموز با لینک خودش وارد شده باشد، پنل معلم و دکمه‌های تغییر وضعیت را به کل حذف کن
+            if (isStudentUrl || !document.getElementById('teacher-view')) {
+                lockToStudentOnlyView();
+                setInterval(updateLiveTimeUI, 1000);
+                return;
+            }
+
+            // حالت معلم
+            setClassMode(classMode);
+            if (params.get('ws')) document.getElementById('window-start-input').value = windowStart;
+            if (params.get('we')) document.getElementById('window-end-input').value = windowEnd;
+            if (params.get('aw')) {
                 const radio = document.querySelector(`input[name="after-window-action"][value="${afterWindowAction}"]`);
                 if (radio) radio.checked = true;
             }
             if (params.get('title')) {
                 document.getElementById('session-title-input').value = params.get('title');
-                document.getElementById('student-view-session-title').textContent = params.get('title');
             }
             if (params.get('room')) {
                 document.getElementById('sync-room-code').value = params.get('room');
@@ -1719,10 +1780,6 @@
             updateShareLink();
             updateLiveTimeUI();
             setInterval(updateLiveTimeUI, 1000);
-
-            if (params.get('mode') === 'student') {
-                switchAppView('student');
-            }
         });
     </script>
 </body>
