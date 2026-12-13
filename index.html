@@ -31,7 +31,7 @@
 </head>
 <body class="min-h-screen flex flex-col bg-slate-50 text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-900">
 
-    <!-- نوار اعلان (Toast) به جای alert -->
+    <!-- نوار اعلان (Toast) -->
     <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col gap-2 w-[92%] max-w-md pointer-events-none"></div>
 
     <!-- هدر اصلی برنامه -->
@@ -57,12 +57,12 @@
                 </div>
             </div>
 
-            <!-- دکمه جابجایی سریع بین پنل معلم و پیش‌نمایش دانش‌آموز (در لینک دانش‌آموز کاملاً پنهان می‌شود) -->
+            <!-- دکمه جابجایی سریع بین پنل معلم و پیش‌نمایش دانش‌آموز -->
             <div id="view-switcher-box" class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
-                <button id="btn-switch-teacher" onclick="switchAppView('teacher')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-xs">
+                <button id="btn-switch-teacher" type="button" onclick="switchAppView('teacher')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-white text-indigo-700 shadow-xs">
                     پنل معلم
                 </button>
-                <button id="btn-switch-student" onclick="switchAppView('student')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
+                <button id="btn-switch-student" type="button" onclick="switchAppView('student')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-slate-600 hover:text-slate-900 flex items-center gap-1.5">
                     <span>پیش‌نمایش دانش‌آموز</span>
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 </button>
@@ -78,20 +78,18 @@
         <!-- نوار تنظیم نوع کلاس (حضوری / مجازی) و نوبت زمانی -->
         <section class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-xs space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-3">
-                <!-- انتخاب حالت حضوری یا مجازی -->
                 <div class="flex items-center gap-2">
                     <span class="text-xs font-bold text-slate-500">نوع کلاس:</span>
                     <div class="inline-flex bg-slate-100 p-1 rounded-2xl border border-slate-200/70">
-                        <button id="mode-btn-inperson" onclick="setClassMode('inperson')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs">
+                        <button id="mode-btn-inperson" type="button" onclick="setClassMode('inperson')" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition bg-indigo-600 text-white shadow-xs">
                             حضوری (داخل کلاس)
                         </button>
-                        <button id="mode-btn-virtual" onclick="setClassMode('virtual')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
+                        <button id="mode-btn-virtual" type="button" onclick="setClassMode('virtual')" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition text-slate-600 hover:text-slate-900">
                             مجازی (آنلاین)
                         </button>
                     </div>
                 </div>
 
-                <!-- وضعیت مهلت زمانی زنده -->
                 <div id="window-status-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold">
                     <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
                     <span id="window-status-text">در حال محاسبه زمان...</span>
@@ -102,13 +100,13 @@
             <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2.5 border-t border-slate-100">
                 <div class="flex flex-wrap items-center gap-2">
                     <span class="text-xs font-bold text-slate-500">نوبت زمانی:</span>
-                    <button id="shift-btn-1" onclick="applyShiftPreset(1)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition">
+                    <button id="shift-btn-1" type="button" onclick="applyShiftPreset(1)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition">
                         هفته اول: ۰۸:۰۰ تا ۰۸:۰۵
                     </button>
-                    <button id="shift-btn-2" onclick="applyShiftPreset(2)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition">
+                    <button id="shift-btn-2" type="button" onclick="applyShiftPreset(2)" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition">
                         هفته بعد: ۱۳:۰۰ تا ۱۳:۰۵
                     </button>
-                    <button onclick="rotateNextWeekShift()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1">
+                    <button type="button" onclick="rotateNextWeekShift()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100 transition inline-flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
                         شیفت هفته بعد
                     </button>
@@ -197,16 +195,16 @@
 
         <!-- نوار تب‌های پنل معلم -->
         <nav class="flex overflow-x-auto gap-2 bg-white p-1.5 rounded-2xl border border-slate-200/80 shadow-xs">
-            <button onclick="switchTeacherTab('roster')" id="tab-btn-roster" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition">
+            <button type="button" onclick="switchTeacherTab('roster')" id="tab-btn-roster" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition">
                 لیست و غایبین
             </button>
-            <button onclick="switchTeacherTab('link')" id="tab-btn-link" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            <button type="button" onclick="switchTeacherTab('link')" id="tab-btn-link" class="tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
                 لینک دانش‌آموز
             </button>
-            <button onclick="switchTeacherTab('smart')" id="tab-btn-smart" class="tab-btn flex-1 min-w-[145px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            <button type="button" onclick="switchTeacherTab('smart')" id="tab-btn-smart" class="tab-btn flex-1 min-w-[145px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
                 تشخیص خودکار پیام‌ها
             </button>
-            <button onclick="switchTeacherTab('edit')" id="tab-btn-edit" class="tab-btn flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+            <button type="button" onclick="switchTeacherTab('edit')" id="tab-btn-edit" class="tab-btn flex-1 min-w-[120px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
                 ویرایش اسامی
             </button>
         </nav>
@@ -224,8 +222,8 @@
                         <span id="rollcall-progress" class="text-xs text-indigo-200 font-semibold">نفر ۱ از ۳۵</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                        <button onclick="rollCallPrev()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">قبلی</button>
-                        <button onclick="rollCallNext()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">بعدی</button>
+                        <button type="button" onclick="rollCallPrev()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">قبلی</button>
+                        <button type="button" onclick="rollCallNext()" class="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-xs font-bold transition">بعدی</button>
                     </div>
                 </div>
 
@@ -239,18 +237,17 @@
                     </div>
                 </div>
 
-                <!-- دکمه‌های بزرگ و لمسی برای ثبت سریع و رفتن به نفر بعدی -->
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    <button onclick="rollCallMark('present')" class="py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
+                    <button type="button" onclick="rollCallMark('present')" class="py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-white font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
                         <span>✓ حاضر</span>
                     </button>
-                    <button onclick="rollCallMark('late')" class="py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
+                    <button type="button" onclick="rollCallMark('late')" class="py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-900 font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
                         <span>⏳ حاضر با تاخیر</span>
                     </button>
-                    <button onclick="rollCallMark('absent')" class="py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
+                    <button type="button" onclick="rollCallMark('absent')" class="py-3 rounded-2xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
                         <span>✕ غایب</span>
                     </button>
-                    <button onclick="rollCallMark('excused')" class="py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
+                    <button type="button" onclick="rollCallMark('excused')" class="py-3 rounded-2xl bg-sky-500 hover:bg-sky-400 text-white font-extrabold text-xs sm:text-sm shadow-lg transition active:scale-95 flex flex-col items-center justify-center gap-0.5">
                         <span>📄 غایب موجه</span>
                     </button>
                 </div>
@@ -265,14 +262,14 @@
                         <span id="absent-summary-count" class="text-xs font-bold px-2 py-0.5 rounded-full bg-rose-100 text-rose-700">۳۵ نفر</span>
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
-                        <button onclick="copyAbsentReport()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition active:scale-95">
+                        <button type="button" onclick="copyAbsentReport()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-xs transition active:scale-95">
                             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>
                             کپی لیست غایبین
                         </button>
-                        <button onclick="copyFullReport()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition active:scale-95">
+                        <button type="button" onclick="copyFullReport()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-slate-50 text-slate-700 border border-slate-200 text-xs font-bold transition active:scale-95">
                             کپی گزارش کامل
                         </button>
-                        <button onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition active:scale-95">
+                        <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition active:scale-95">
                             خروجی اکسل
                         </button>
                     </div>
@@ -284,20 +281,16 @@
                         <span>غایبین غیرموجه:</span>
                         <span id="unexcused-sub-count" class="text-[11px] px-1.5 py-0.2 rounded-md bg-rose-100 text-rose-700">۳۵ نفر</span>
                     </div>
-                    <div id="absent-chips-container" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto py-0.5">
-                        <!-- توسط جاوااسکریپت پر می‌شود -->
-                    </div>
+                    <div id="absent-chips-container" class="flex flex-wrap gap-1.5 max-h-36 overflow-y-auto py-0.5"></div>
                 </div>
 
-                <!-- دسته غایبین موجه (داخل بخش غایبین) -->
+                <!-- دسته غایبین موجه -->
                 <div id="excused-absents-wrapper" class="hidden pt-2.5 border-t border-rose-200/70 space-y-1.5">
                     <div class="text-xs font-bold text-sky-800 flex items-center gap-1.5">
                         <span>غایبین موجه:</span>
                         <span id="excused-sub-count" class="text-[11px] px-1.5 py-0.2 rounded-md bg-sky-100 text-sky-700">۰ نفر</span>
                     </div>
-                    <div id="excused-chips-container" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto py-0.5">
-                        <!-- توسط جاوااسکریپت پر می‌شود -->
-                    </div>
+                    <div id="excused-chips-container" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto py-0.5"></div>
                 </div>
 
                 <!-- دسته حاضرین با تاخیر -->
@@ -306,9 +299,7 @@
                         <span>حاضرین با تاخیر:</span>
                         <span id="late-sub-count" class="text-[11px] px-1.5 py-0.2 rounded-md bg-amber-100 text-amber-800">۰ نفر</span>
                     </div>
-                    <div id="late-chips-container" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto py-0.5">
-                        <!-- توسط جاوااسکریپت پر می‌شود -->
-                    </div>
+                    <div id="late-chips-container" class="flex flex-wrap gap-1.5 max-h-28 overflow-y-auto py-0.5"></div>
                 </div>
             </div>
 
@@ -321,26 +312,23 @@
 
                     <div class="flex flex-wrap items-center gap-2">
                         <input type="text" id="session-title-input" value="جلسه امروز" oninput="onSessionTitleChange()" placeholder="عنوان جلسه..." class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 w-36 focus:outline-none focus:border-indigo-500">
-                        <button onclick="markAllStatus('present')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">همه حاضر</button>
-                        <button onclick="resetAllAttendance()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-bold transition">پاک کردن لیست</button>
+                        <button type="button" onclick="markAllStatus('present')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">همه حاضر</button>
+                        <button type="button" onclick="resetAllAttendance()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-bold transition">پاک کردن لیست</button>
                     </div>
                 </div>
 
-                <!-- دکمه‌های فیلتر وضعیت -->
                 <div class="flex flex-wrap items-center gap-2 pt-1">
-                    <button onclick="setFilter('all')" id="filter-all" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">همه</button>
-                    <button onclick="setFilter('all_absent')" id="filter-all_absent" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">همه غایبین</button>
-                    <button onclick="setFilter('absent')" id="filter-absent" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">غایب غیرموجه</button>
-                    <button onclick="setFilter('excused')" id="filter-excused" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">غایب موجه</button>
-                    <button onclick="setFilter('present')" id="filter-present" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">حاضرین</button>
-                    <button onclick="setFilter('late')" id="filter-late" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">حاضر با تاخیر</button>
+                    <button type="button" onclick="setFilter('all')" id="filter-all" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition">همه</button>
+                    <button type="button" onclick="setFilter('all_absent')" id="filter-all_absent" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">همه غایبین</button>
+                    <button type="button" onclick="setFilter('absent')" id="filter-absent" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">غایب غیرموجه</button>
+                    <button type="button" onclick="setFilter('excused')" id="filter-excused" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">غایب موجه</button>
+                    <button type="button" onclick="setFilter('present')" id="filter-present" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">حاضرین</button>
+                    <button type="button" onclick="setFilter('late')" id="filter-late" class="filter-pill px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 hover:bg-slate-200 transition">حاضر با تاخیر</button>
                 </div>
             </div>
 
             <!-- جدول / لیست ۳۵ دانش‌آموز -->
-            <div id="roster-list" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden">
-                <!-- ردیف‌ها با جاوااسکریپت رندر می‌شوند -->
-            </div>
+            <div id="roster-list" class="bg-white rounded-2xl border border-slate-200/80 shadow-xs divide-y divide-slate-100 overflow-hidden"></div>
         </div>
 
         <!-- =============================================================== -->
@@ -360,7 +348,6 @@
                     </div>
                 </div>
 
-                <!-- تنظیم رفتار لینک پس از پایان مهلت -->
                 <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
                     <label class="block text-xs font-bold text-slate-700">رفتار فرم دانش‌آموز پس از پایان مهلت مقرر:</label>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -375,19 +362,18 @@
                     </div>
                 </div>
 
-                <!-- جعبه لینک قابل کپی -->
                 <div class="space-y-2">
                     <label class="block text-xs font-bold text-slate-600">لینک مستقیم و قفل‌شده دانش‌آموز:</label>
                     <div class="flex flex-col sm:flex-row gap-2">
                         <input type="text" id="student-share-url" readonly class="flex-1 px-3.5 py-2.5 rounded-xl bg-slate-100 border border-slate-200 text-xs font-mono text-slate-700 dir-ltr text-left">
-                        <button onclick="copyStudentLink()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition active:scale-95 shrink-0">
+                        <button type="button" onclick="copyStudentLink()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition active:scale-95 shrink-0">
                             کپی لینک دانش‌آموز
                         </button>
-                        <button onclick="copyInviteMessage()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition active:scale-95 shrink-0">
+                        <button type="button" onclick="copyInviteMessage()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-xs transition active:scale-95 shrink-0">
                             کپی متن پیام برای گروه
                         </button>
                     </div>
-                    <!-- هشدار خودکار در صورتی که برنامه در پیش‌نمایش لوکال باز شده باشد -->
+
                     <div id="local-preview-warning" class="hidden p-3.5 rounded-2xl bg-amber-50 border border-amber-300 text-amber-950 text-xs space-y-2 leading-6">
                         <div class="font-extrabold flex items-center gap-1.5">
                             <span>⚠️ نکته درباره اجرا در محیط پیش‌نمایش:</span>
@@ -396,23 +382,21 @@
                             وقتی این فایل را روی اینترنت (مثل GitHub Pages) قرار دهید، لینک بالا مستقیماً فقط فرم دانش‌آموز را باز می‌کند. همچنین می‌توانید همین الان فایل تک‌صفحه‌ای مخصوص دانش‌آموز (بدون پنل معلم) را دانلود کنید:
                         </p>
                         <div class="flex flex-wrap gap-2 pt-1">
-                            <button onclick="downloadStudentStandaloneFile()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs transition">
+                            <button type="button" onclick="downloadStudentStandaloneFile()" class="px-3.5 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold shadow-xs transition">
                                 دانلود فایل مستقل دانش‌آموز (بدون پنل معلم)
                             </button>
-                            <button onclick="switchTeacherTab('smart')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold transition">
+                            <button type="button" onclick="switchTeacherTab('smart')" class="px-3.5 py-2 rounded-xl bg-white hover:bg-amber-100 text-amber-900 border border-amber-300 font-bold transition">
                                 روش سریع پیام در گروه
                             </button>
                         </div>
                     </div>
                 </div>
 
-                <!-- پیش‌نمایش پیام دعوت برای شاد / ایتا / بله -->
                 <div class="p-3.5 rounded-2xl bg-indigo-50/70 border border-indigo-100 space-y-1.5">
                     <div class="text-xs font-bold text-indigo-900">متن آماده ارسال در گروه (شاد / ایتا / بله):</div>
                     <pre id="invite-message-preview" class="text-xs text-slate-700 whitespace-pre-wrap font-sans leading-6"></pre>
                 </div>
 
-                <!-- تنظیم اختیاری همگام‌سازی زنده ابری بدون فیلترشکن -->
                 <details class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80">
                     <summary class="text-xs font-bold text-slate-700 cursor-pointer select-none">
                         تنظیمات پیشرفته: اتصال کد اتاق برای همگام‌سازی آنلاین بین گوشی‌ها (اختیاری)
@@ -421,7 +405,7 @@
                         <p>اگر فایل را روی اینترنت قرار داده‌اید و می‌خواهید وقتی دانش‌آموز روی گوشی خودش حضور زد همزمان در گوشی شما ثبت شود، یک کد اتاق دلخواه بسازید:</p>
                         <div class="flex flex-wrap gap-2">
                             <input type="text" id="sync-room-code" placeholder="مثلاً: class-1405" oninput="updateShareLink()" class="px-3 py-2 rounded-xl bg-white border border-slate-200 font-mono text-xs">
-                            <button onclick="generateRandomRoom()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">ساخت کد تصادفی</button>
+                            <button type="button" onclick="generateRandomRoom()" class="px-3 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold">ساخت کد تصادفی</button>
                         </div>
                     </div>
                 </details>
@@ -440,7 +424,7 @@
                             پیام‌های دانش‌آموزان در گروه <strong>شاد، ایتا، بله</strong> یا خروجی فرم‌های ایرانی را یکجا کپی کرده و اینجا بچسبانید.
                         </p>
                     </div>
-                    <button onclick="loadSamplePaste()" class="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold transition">
+                    <button type="button" onclick="loadSamplePaste()" class="px-3 py-1.5 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-700 text-xs font-bold transition">
                         درج متن آزمایشی
                     </button>
                 </div>
@@ -460,25 +444,23 @@
                     </label>
 
                     <div class="flex items-center gap-2">
-                        <button onclick="document.getElementById('smart-paste-input').value=''" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
+                        <button type="button" onclick="document.getElementById('smart-paste-input').value=''" class="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-xs font-bold transition">
                             پاک کردن متن
                         </button>
-                        <button onclick="analyzePastedMessages()" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition active:scale-95">
+                        <button type="button" onclick="analyzePastedMessages()" class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs sm:text-sm font-extrabold shadow-xs transition active:scale-95">
                             تحلیل و نمایش غایبین
                         </button>
                     </div>
                 </div>
 
-                <!-- بخش حل تشابه اسمی (مثلاً خلیلی یا بهرامی) -->
                 <div id="ambiguous-matches-box" class="hidden p-4 rounded-2xl bg-amber-50 border border-amber-200 space-y-3">
                     <div class="text-xs font-extrabold text-amber-900">چند نام خانوادگی مشترک وجود دارد؛ لطفاً مشخص کنید منظور کدام دانش‌آموز است:</div>
                     <div id="ambiguous-matches-list" class="space-y-2"></div>
                 </div>
 
-                <!-- نتیجه تحلیل هوشمند -->
                 <div id="smart-result-summary" class="hidden p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
                     <div id="smart-result-text" class="text-xs sm:text-sm font-bold text-emerald-900"></div>
-                    <button onclick="switchTeacherTab('roster')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
+                    <button type="button" onclick="switchTeacherTab('roster')" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">
                         مشاهده لیست نهایی غایبین
                     </button>
                 </div>
@@ -492,22 +474,20 @@
             <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-xs space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
                     <div>
-                        <h2 class="text-base font-extrabold text-slate-900">ویرایش اسامی لیست کلاسی (۳۵ نفر)</h2>
+                        <h2 class="text-base font-extrabold text-slate-900">ویرایش اسامی لیست کلاسی</h2>
                         <p class="text-xs text-slate-500 mt-0.5">در صورت نیاز به اصلاح املای نام یا نام خانوادگی، مستقیماً ویرایش و ذخیره کنید.</p>
                     </div>
                     <div class="flex items-center gap-2">
-                        <button onclick="addNewStudentRow()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
+                        <button type="button" onclick="addNewStudentRow()" class="px-3.5 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">
                             + افزودن دانش‌آموز
                         </button>
-                        <button onclick="saveEditedStudents()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
+                        <button type="button" onclick="saveEditedStudents()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-xs transition">
                             ذخیره تغییرات
                         </button>
                     </div>
                 </div>
 
-                <div id="edit-students-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
-                    <!-- فیلدهای ویرایش اسامی -->
-                </div>
+                <div id="edit-students-list" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
             </div>
         </div>
     </main>
@@ -531,23 +511,17 @@
                 </div>
             </div>
 
-            <!-- بنر وضعیت مهلت ثبت حضور در صفحه دانش‌آموز -->
             <div id="student-window-banner" class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center">
                 مهلت ثبت حضور باز است. لطفاً نام خود را وارد کنید.
             </div>
 
-            <!-- فرم ورود نام دانش‌آموز -->
             <div id="student-checkin-form" class="space-y-4">
                 <div class="space-y-2 relative">
                     <label class="block text-sm font-bold text-slate-700">نام و نام خانوادگی خود را بنویسید یا انتخاب کنید:</label>
                     <input type="text" id="student-name-input" autocomplete="off" oninput="onStudentNameInput()" placeholder="مثلاً: سارا ایزانلو ..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-50 border-2 border-slate-200 text-base font-medium focus:outline-none focus:border-emerald-500 focus:bg-white transition">
-                    
-                    <!-- لیست پیشنهاد خودکار برای جلوگیری از غلط املایی -->
-                    <div id="student-suggestions" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100">
-                    </div>
+                    <div id="student-suggestions" class="hidden absolute z-20 left-0 right-0 mt-1 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-56 overflow-y-auto divide-y divide-slate-100"></div>
                 </div>
 
-                <!-- نمایش دانش‌آموز انتخاب‌شده -->
                 <div id="selected-student-pill" class="hidden items-center justify-between p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200">
                     <div class="flex items-center gap-2.5">
                         <span id="selected-student-num" class="w-8 h-8 rounded-xl bg-emerald-600 text-white text-xs font-extrabold flex items-center justify-center">۲</span>
@@ -556,23 +530,21 @@
                             <div class="text-[11px] text-emerald-700">انتخاب شد • آماده ثبت حضور</div>
                         </div>
                     </div>
-                    <button onclick="clearSelectedStudent()" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2 py-1">تغییر</button>
+                    <button type="button" onclick="clearSelectedStudent()" class="text-xs font-bold text-slate-500 hover:text-rose-600 px-2 py-1">تغییر</button>
                 </div>
 
-                <button onclick="submitStudentCheckin()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold shadow-md shadow-emerald-200 transition active:scale-98">
+                <button type="button" onclick="submitStudentCheckin()" class="w-full py-3.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white text-base font-extrabold shadow-md shadow-emerald-200 transition active:scale-98">
                     ثبت حضور من در کلاس
                 </button>
             </div>
 
-            <!-- کارت رسید حضور پس از ثبت موفق -->
             <div id="student-receipt-box" class="hidden p-5 rounded-2xl bg-gradient-to-br from-emerald-50 to-teal-50 border border-emerald-200 text-center space-y-3">
                 <div class="w-12 h-12 rounded-full bg-emerald-600 text-white flex items-center justify-center mx-auto shadow-sm">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                 </div>
                 <h3 class="text-base font-extrabold text-emerald-950">حضور شما با موفقیت ثبت شد!</h3>
-                <div id="student-receipt-details" class="text-xs text-emerald-900 bg-white/80 rounded-xl p-3 border border-emerald-200/70 space-y-1 leading-6">
-                </div>
-                <button onclick="resetStudentForm()" class="text-xs font-bold text-indigo-600 hover:underline pt-1">
+                <div id="student-receipt-details" class="text-xs text-emerald-900 bg-white/80 rounded-xl p-3 border border-emerald-200/70 space-y-1 leading-6"></div>
+                <button type="button" onclick="resetStudentForm()" class="text-xs font-bold text-indigo-600 hover:underline pt-1">
                     ثبت حضور برای دانش‌آموز دیگر
                 </button>
             </div>
@@ -580,9 +552,6 @@
     </main>
 
     <script>
-        /* ================================================================
-         * ۱. لیست کامل ۳۵ دانش‌آموز استخراج‌شده از تصویر کلاسی
-         * ================================================================ */
         const DEFAULT_STUDENTS = [
             { id: 1, firstName: 'معصومه', lastName: 'آذری بجستانی' },
             { id: 2, firstName: 'سارا', lastName: 'ایزانلو' },
@@ -621,51 +590,19 @@
             { id: 35, firstName: 'فاطمه زینب', lastName: 'یوسفی چکوری' }
         ];
 
-        /* ================================================================
-         * ۲. وضعیت داخلی برنامه
-         * ================================================================ */
+        const STORAGE_KEY = 'class27_attendance_persistent_v3';
         let students = DEFAULT_STUDENTS.map(s => ({ ...s }));
         let attendanceMap = {};
         let currentFilter = 'all';
         let rollCallIndex = 0;
         let selectedStudentIdForCheckin = null;
-        let isStudentLockedMode = false; // قفل کردن کامل دسترسی به پنل معلم در لینک دانش‌آموز
+        let isStudentLockedMode = false;
 
-        // تنظیمات حالت کلاس و زمان‌بندی چرخشی
-        let classMode = 'inperson'; // 'inperson' | 'virtual'
-        let activeShiftPreset = 1;  // 1 | 2 | 0 (custom)
+        let classMode = 'inperson';
+        let activeShiftPreset = 1;
         let windowStart = '08:00';
         let windowEnd = '08:05';
-        let afterWindowAction = 'late'; // 'late' | 'block'
-
-        const SHIFT_CONFIGS = {
-            inperson: {
-                1: { start: '08:00', end: '08:05', label: 'هفته اول: ۰۸:۰۰ تا ۰۸:۰۵' },
-                2: { start: '13:00', end: '13:05', label: 'هفته بعد: ۱۳:۰۰ تا ۱۳:۰۵' }
-            },
-            virtual: {
-                1: { start: '15:00', end: '15:15', label: 'هفته اول: ۱۵:۰۰ تا ۱۵:۱۵' },
-                2: { start: '10:00', end: '10:15', label: 'هفته بعد: ۱۰:۰۰ تا ۱۰:۱۵' }
-            }
-        };
-
-        /* ================================================================
-         * ۲. وضعیت داخلی برنامه و ذخیره‌سازی دائمی (localStorage)
-         * ================================================================ */
-        const STORAGE_KEY = 'class27_attendance_persistent_v2';
-        let students = DEFAULT_STUDENTS.map(s => ({ ...s }));
-        let attendanceMap = {};
-        let currentFilter = 'all';
-        let rollCallIndex = 0;
-        let selectedStudentIdForCheckin = null;
-        let isStudentLockedMode = false; // قفل کردن کامل دسترسی به پنل معلم در لینک دانش‌آموز
-
-        // تنظیمات حالت کلاس و زمان‌بندی چرخشی
-        let classMode = 'inperson'; // 'inperson' | 'virtual'
-        let activeShiftPreset = 1;  // 1 | 2 | 0 (custom)
-        let windowStart = '08:00';
-        let windowEnd = '08:05';
-        let afterWindowAction = 'late'; // 'late' | 'block'
+        let afterWindowAction = 'late';
         let sessionTitle = 'جلسه امروز';
         let activeRoomCode = '';
 
@@ -701,10 +638,59 @@
         function loadStateFromStorage() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
-                if (!raw) return null;
-                return JSON.parse(raw);
+                return raw ? JSON.parse(raw) : null;
             } catch (e) {
                 return null;
+            }
+        }
+
+        function toPersianDigits(str) {
+            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
+            return String(str).replace(/\d/g, d => persianDigits[Number(d)]);
+        }
+
+        function toEnglishDigits(str) {
+            return String(str)
+                .replace(/[۰-۹]/g, d => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
+                .replace(/[٠-٩]/g, d => String('٠١٢٣٤٥٦٧٨٩'.indexOf(d)));
+        }
+
+        function normalizePersian(text) {
+            if (!text) return '';
+            return toEnglishDigits(text)
+                .replace(/ي/g, 'ی')
+                .replace(/ك/g, 'ک')
+                .replace(/أ|إ|آ/g, 'ا')
+                .replace(/ؤ/g, 'و')
+                .replace(/ئ/g, 'ی')
+                .replace(/ة/g, 'ه')
+                .replace(/[\u200c\u200f\u064B-\u065F]/g, ' ')
+                .replace(/\s+/g, ' ')
+                .trim();
+        }
+
+        function compactPersian(text) {
+            return normalizePersian(text).replace(/\s+/g, '');
+        }
+
+        function escapeHtml(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        function getTodayJalali() {
+            try {
+                return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }).format(new Date());
+            } catch (e) {
+                return 'امروز';
             }
         }
 
@@ -717,6 +703,7 @@
 
         function showToast(message, type = 'info') {
             const container = document.getElementById('toast-container');
+            if (!container) return;
             const colors = {
                 success: 'bg-emerald-600 text-white',
                 error: 'bg-rose-600 text-white',
@@ -735,6 +722,16 @@
         }
 
         function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text).then(() => {
+                    showToast(successMsg || 'در حافظه کپی شد!', 'success');
+                }).catch(() => fallbackCopy(text, successMsg));
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
             const textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -750,9 +747,6 @@
             document.body.removeChild(textarea);
         }
 
-        /* ================================================================
-         * ۴. مدیریت نوع کلاس (حضوری / مجازی) و بازه‌های زمانی چرخشی
-         * ================================================================ */
         function parseTimeToMinutes(timeStr) {
             const parts = toEnglishDigits(timeStr || '00:00').split(':');
             return (Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0);
@@ -879,7 +873,8 @@
             const hh = String(now.getHours()).padStart(2, '0');
             const mm = String(now.getMinutes()).padStart(2, '0');
             const ss = String(now.getSeconds()).padStart(2, '0');
-            document.getElementById('live-clock-badge').textContent = toPersianDigits(`${hh}:${mm}:${ss}`);
+            const clockEl = document.getElementById('live-clock-badge');
+            if (clockEl) clockEl.textContent = toPersianDigits(`${hh}:${mm}:${ss}`);
 
             const st = getWindowState();
             const pill = document.getElementById('window-status-pill');
@@ -888,7 +883,7 @@
             const studentWindowBadge = document.getElementById('student-view-window-badge');
 
             const rangeFa = `${toPersianDigits(windowStart)} تا ${toPersianDigits(windowEnd)}`;
-            studentWindowBadge.textContent = `مهلت: ${rangeFa}`;
+            if (studentWindowBadge) studentWindowBadge.textContent = `مهلت: ${rangeFa}`;
             const linkDesc = document.getElementById('link-desc-window');
             if (linkDesc) linkDesc.textContent = rangeFa;
             const smartDeadline = document.getElementById('smart-deadline-label');
@@ -899,34 +894,37 @@
                     pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold';
                     textEl.textContent = `${toPersianDigits(st.diffMinutes)} دقیقه تا شروع مهلت (${rangeFa})`;
                 }
-                studentBanner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center';
-                studentBanner.textContent = `هنوز ساعت شروع نرسیده است (${toPersianDigits(st.diffMinutes)} دقیقه مانده تا ${toPersianDigits(windowStart)}).`;
+                if (studentBanner) {
+                    studentBanner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center';
+                    studentBanner.textContent = `هنوز ساعت شروع نرسیده است (${toPersianDigits(st.diffMinutes)} دقیقه مانده تا ${toPersianDigits(windowStart)}).`;
+                }
             } else if (st.phase === 'active') {
                 const secsLeft = 60 - now.getSeconds();
                 if (pill && textEl) {
                     pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold';
                     textEl.textContent = `مهلت فعال (${rangeFa}) • ${toPersianDigits(st.remainingMinutes)} دقیقه و ${toPersianDigits(secsLeft)} ثانیه مانده`;
                 }
-                studentBanner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center';
-                studentBanner.textContent = `مهلت ثبت حضور باز است (${toPersianDigits(st.remainingMinutes)} دقیقه باقی‌مانده).`;
+                if (studentBanner) {
+                    studentBanner.className = 'p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold text-center';
+                    studentBanner.textContent = `مهلت ثبت حضور باز است (${toPersianDigits(st.remainingMinutes)} دقیقه باقی‌مانده).`;
+                }
             } else {
                 if (pill && textEl) {
                     pill.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold';
                     textEl.textContent = `مهلت اصلی (${rangeFa}) تمام شد • ${toPersianDigits(st.lateMinutes)} دقیقه گذشته`;
                 }
-                if (afterWindowAction === 'block') {
-                    studentBanner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold text-center';
-                    studentBanner.textContent = `مهلت ثبت حضور (${rangeFa}) به پایان رسیده و فرم بسته شده است.`;
-                } else {
-                    studentBanner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center';
-                    studentBanner.textContent = `مهلت اصلی تمام شده است؛ ثبت حضور اکنون با «${toPersianDigits(st.lateMinutes)} دقیقه تاخیر» ثبت می‌شود.`;
+                if (studentBanner) {
+                    if (afterWindowAction === 'block') {
+                        studentBanner.className = 'p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 text-xs font-bold text-center';
+                        studentBanner.textContent = `مهلت ثبت حضور (${rangeFa}) به پایان رسیده و فرم بسته شده است.`;
+                    } else {
+                        studentBanner.className = 'p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-bold text-center';
+                        studentBanner.textContent = `مهلت اصلی تمام شده است؛ ثبت حضور اکنون با «${toPersianDigits(st.lateMinutes)} دقیقه تاخیر» ثبت می‌شود.`;
+                    }
                 }
             }
         }
 
-        /* ================================================================
-         * ۵. مدیریت وضعیت حضور و غیاب و خواندن سریع اسامی
-         * ================================================================ */
         async function setStudentStatus(studentId, status, method = 'دستی', note = '') {
             const time = (status === 'present' || status === 'late') ? getCurrentTimeFa() : '';
             if (status === 'late' && !note) {
@@ -1021,9 +1019,6 @@
             }
         }
 
-        /* ================================================================
-         * ۶. رندر آمار، خلاصه غایبین و جدول اصلی
-         * ================================================================ */
         function renderAll() {
             if (isStudentLockedMode) return;
             const totalBadge = document.getElementById('header-total-count');
@@ -1074,7 +1069,7 @@
                 `;
             } else {
                 container.innerHTML = unexcusedAbsents.map(s => `
-                    <button onclick="setStudentStatus(${s.id}, 'present', 'دستی')" title="کلیک کنید تا حاضر شود"
+                    <button type="button" onclick="setStudentStatus(${s.id}, 'present', 'دستی')" title="کلیک کنید تا حاضر شود"
                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-white hover:bg-emerald-50 border border-rose-200 hover:border-emerald-300 text-xs font-semibold text-rose-800 hover:text-emerald-800 transition group">
                         <span class="text-[10px] font-bold text-rose-400 group-hover:text-emerald-600">${toPersianDigits(s.id)}.</span>
                         <span>${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)}</span>
@@ -1082,14 +1077,13 @@
                 `).join('');
             }
 
-            // بخش غایبین موجه داخل دسته غایبین
             const excusedWrapper = document.getElementById('excused-absents-wrapper');
             const excusedContainer = document.getElementById('excused-chips-container');
             document.getElementById('excused-sub-count').textContent = `${toPersianDigits(excusedAbsents.length)} نفر`;
             if (excusedAbsents.length > 0) {
                 excusedWrapper.classList.remove('hidden');
                 excusedContainer.innerHTML = excusedAbsents.map(s => `
-                    <button onclick="setStudentStatus(${s.id}, 'present', 'دستی')" title="غایب موجه • کلیک کنید تا حاضر شود"
+                    <button type="button" onclick="setStudentStatus(${s.id}, 'present', 'دستی')" title="غایب موجه • کلیک کنید تا حاضر شود"
                         class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-sky-50 hover:bg-emerald-50 border border-sky-200 hover:border-emerald-300 text-xs font-semibold text-sky-800 hover:text-emerald-800 transition">
                         <span class="text-[10px] font-bold text-sky-500">${toPersianDigits(s.id)}.</span>
                         <span>${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)}</span>
@@ -1099,7 +1093,6 @@
                 excusedWrapper.classList.add('hidden');
             }
 
-            // بخش حاضرین با تاخیر
             const lateWrapper = document.getElementById('late-presents-wrapper');
             const lateContainer = document.getElementById('late-chips-container');
             document.getElementById('late-sub-count').textContent = `${toPersianDigits(latePresents.length)} نفر`;
@@ -1108,7 +1101,7 @@
                 lateContainer.innerHTML = latePresents.map(s => {
                     const note = attendanceMap[s.id]?.note;
                     return `
-                        <button onclick="setStudentStatus(${s.id}, 'present', 'دستی')" title="حاضر با تاخیر • کلیک کنید تا حاضر عادی شود"
+                        <button type="button" onclick="setStudentStatus(${s.id}, 'present', 'دستی')" title="حاضر با تاخیر • کلیک کنید تا حاضر عادی شود"
                             class="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 hover:bg-emerald-50 border border-amber-200 hover:border-emerald-300 text-xs font-semibold text-amber-900 hover:text-emerald-800 transition">
                             <span class="text-[10px] font-bold text-amber-500">${toPersianDigits(s.id)}.</span>
                             <span>${escapeHtml(s.firstName)} ${escapeHtml(s.lastName)}${note ? ` (${escapeHtml(note)})` : ''}</span>
@@ -1185,21 +1178,20 @@
                             </div>
                         </div>
 
-                        <!-- دکمه‌های تغییر وضعیت -->
                         <div class="flex flex-wrap items-center gap-1.5 shrink-0 mr-auto sm:mr-0">
-                            <button onclick="setStudentStatus(${s.id}, 'present', 'دستی')"
+                            <button type="button" onclick="setStudentStatus(${s.id}, 'present', 'دستی')"
                                 class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 ${isPresent ? 'bg-emerald-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-emerald-100 hover:text-emerald-700'}">
                                 حاضر
                             </button>
-                            <button onclick="setStudentStatus(${s.id}, 'late', 'دستی')"
+                            <button type="button" onclick="setStudentStatus(${s.id}, 'late', 'دستی')"
                                 class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 ${isLate ? 'bg-amber-500 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-amber-100 hover:text-amber-700'}">
                                 حاضر با تاخیر
                             </button>
-                            <button onclick="setStudentStatus(${s.id}, 'absent', 'دستی')"
+                            <button type="button" onclick="setStudentStatus(${s.id}, 'absent', 'دستی')"
                                 class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 ${isAbsent ? 'bg-rose-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-rose-100 hover:text-rose-700'}">
                                 غایب
                             </button>
-                            <button onclick="setStudentStatus(${s.id}, 'excused', 'دستی')"
+                            <button type="button" onclick="setStudentStatus(${s.id}, 'excused', 'دستی')"
                                 class="px-2.5 py-1.5 rounded-xl text-xs font-bold transition active:scale-95 ${isExcused ? 'bg-sky-600 text-white shadow-xs' : 'bg-slate-100 text-slate-600 hover:bg-sky-100 hover:text-sky-700'}">
                                 غایب موجه
                             </button>
@@ -1223,9 +1215,6 @@
             renderRoster();
         }
 
-        /* ================================================================
-         * ۷. گزارش‌گیری، کپی لیست غایبین و خروجی اکسل
-         * ================================================================ */
         function copyAbsentReport() {
             const unexcused = students.filter(s => (attendanceMap[s.id]?.status || 'absent') === 'absent');
             const excused = students.filter(s => attendanceMap[s.id]?.status === 'excused');
@@ -1310,12 +1299,8 @@
             showToast('فایل اکسل حضور و غیاب دانلود شد!', 'success');
         }
 
-        /* ================================================================
-         * ۸. تب‌ها و جابجایی بین پنل معلم و صفحه دانش‌آموز (با قفل امنیتی)
-         * ================================================================ */
         function lockToStudentOnlyView() {
             isStudentLockedMode = true;
-            // حذف کامل پنل معلم و دکمه‌های جابجایی از صفحه تا دانش‌آموز به هیچ وجه به پنل معلم دسترسی نداشته باشد
             const teacherView = document.getElementById('teacher-view');
             if (teacherView) teacherView.remove();
 
@@ -1362,6 +1347,7 @@
             ['roster', 'link', 'smart', 'edit'].forEach(t => {
                 const panel = document.getElementById(`tab-${t}`);
                 const btn = document.getElementById(`tab-btn-${t}`);
+                if (!panel || !btn) return;
                 if (t === tabName) {
                     panel.classList.remove('hidden');
                     btn.className = 'tab-btn flex-1 min-w-[130px] py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold bg-indigo-600 text-white shadow-xs transition';
@@ -1375,9 +1361,6 @@
             if (tabName === 'edit') renderEditStudentsList();
         }
 
-        /* ================================================================
-         * ۹. لینک دانش‌آموز و متن دعوت
-         * ================================================================ */
         function updateShareLink() {
             const radio = document.querySelector('input[name="after-window-action"]:checked');
             afterWindowAction = radio ? radio.value : 'late';
@@ -1408,17 +1391,21 @@
             params.set('ws', windowStart);
             params.set('we', windowEnd);
             params.set('aw', afterWindowAction);
-            const title = document.getElementById('session-title-input').value.trim();
+            const titleEl = document.getElementById('session-title-input');
+            const title = titleEl ? titleEl.value.trim() : '';
             if (title) params.set('title', title);
-            const room = document.getElementById('sync-room-code').value.trim();
+            const roomEl = document.getElementById('sync-room-code');
+            const room = roomEl ? roomEl.value.trim() : '';
             activeRoomCode = room;
             if (room) params.set('room', room);
 
             const fullUrl = `${baseUrl}?${params.toString()}#student`;
-            document.getElementById('student-share-url').value = fullUrl;
+            const urlInput = document.getElementById('student-share-url');
+            if (urlInput) urlInput.value = fullUrl;
 
             const inviteText = `سلام دانش‌آموزان عزیز 🌷\nلطفاً برای ثبت حضور در کلاس ${getClassModeLabel()} (${title || 'جلسه امروز'})، در بازه ساعت ${toPersianDigits(windowStart)} تا ${toPersianDigits(windowEnd)} وارد لینک زیر شوید و نام خود را ثبت کنید:\n🔗 ${fullUrl}`;
-            document.getElementById('invite-message-preview').textContent = inviteText;
+            const previewEl = document.getElementById('invite-message-preview');
+            if (previewEl) previewEl.textContent = inviteText;
             saveStateToStorage();
             updateLiveTimeUI();
         }
@@ -1426,7 +1413,6 @@
         function downloadStudentStandaloneFile() {
             updateShareLink();
             const cloneDoc = document.documentElement.cloneNode(true);
-            // حذف کامل پنل معلم و دکمه‌های تغییر وضعیت از فایل خروجی دانش‌آموز
             const teacherView = cloneDoc.querySelector('#teacher-view');
             const switcherBox = cloneDoc.querySelector('#view-switcher-box');
             const totalWrapper = cloneDoc.querySelector('#header-total-wrapper');
@@ -1468,9 +1454,6 @@
             showToast('کد اتاق ساخته شد.', 'info');
         }
 
-        /* ================================================================
-         * ۱۰. منطق صفحه دانش‌آموز (جستجو، انتخاب و ثبت حضور)
-         * ================================================================ */
         function onStudentNameInput() {
             const raw = document.getElementById('student-name-input').value;
             const query = normalizePersian(raw);
@@ -1581,9 +1564,6 @@
             document.getElementById('student-checkin-form').classList.remove('hidden');
         }
 
-        /* ================================================================
-         * ۱۱. تحلیل هوشمند پیام‌های کپی‌شده (شاد / ایتا / بله / فرم‌ها)
-         * ================================================================ */
         function analyzePastedMessages() {
             const rawText = document.getElementById('smart-paste-input').value;
             if (!rawText.trim()) {
@@ -1655,7 +1635,7 @@
                         <span class="text-xs font-bold text-slate-700">پیام: «${escapeHtml(item.line)}»</span>
                         <div class="flex flex-wrap gap-1.5">
                             ${item.candidates.map(c => `
-                                <button onclick="resolveAmbiguous(${idx}, ${c.id}, '${item.status}', '${escapeHtml(item.note)}')"
+                                <button type="button" onclick="resolveAmbiguous(${idx}, ${c.id}, '${item.status}', '${escapeHtml(item.note)}')"
                                     class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-600 text-indigo-700 hover:text-white text-xs font-bold transition">
                                     ${escapeHtml(c.firstName)} ${escapeHtml(c.lastName)} (ردیف ${toPersianDigits(c.id)})
                                 </button>
@@ -1703,9 +1683,6 @@
             showToast('متن آزمایشی درج شد؛ دکمه «تحلیل و نمایش غایبین» را بزنید.', 'info');
         }
 
-        /* ================================================================
-         * ۱۲. ویرایش اسامی لیست کلاسی
-         * ================================================================ */
         function renderEditStudentsList() {
             const container = document.getElementById('edit-students-list');
             container.innerHTML = students.map((s, index) => `
@@ -1742,9 +1719,6 @@
             renderAll();
         }
 
-        /* ================================================================
-         * ۱۳. همگام‌سازی اختیاری بین دستگاه‌ها با کد اتاق
-         * ================================================================ */
         async function syncToCloudIfEnabled() {
             const roomInput = document.getElementById('sync-room-code');
             const room = (roomInput ? roomInput.value.trim() : '') || activeRoomCode;
@@ -1754,17 +1728,15 @@
                     method: 'POST',
                     body: JSON.stringify({ attendanceMap, updatedAt: Date.now() })
                 });
-            } catch (e) {
-            }
+            } catch (e) {}
         }
 
-        /* ================================================================
-         * ۱۴. راه‌اندازی اولیه برنامه هنگام بارگذاری صفحه
-         * ================================================================ */
-        window.addEventListener('DOMContentLoaded', () => {
+        function initApp() {
             const todayStr = getTodayJalali();
-            document.getElementById('jalali-date-badge').textContent = todayStr;
-            document.getElementById('student-view-date').textContent = todayStr;
+            const dateBadge = document.getElementById('jalali-date-badge');
+            const studentDateBadge = document.getElementById('student-view-date');
+            if (dateBadge) dateBadge.textContent = todayStr;
+            if (studentDateBadge) studentDateBadge.textContent = todayStr;
 
             const saved = loadStateFromStorage();
             if (saved) {
@@ -1787,7 +1759,6 @@
             if (urlClassMode === 'virtual' || urlClassMode === 'inperson') {
                 classMode = urlClassMode;
             }
-
             if (params.get('ws')) {
                 windowStart = params.get('ws');
                 activeShiftPreset = 0;
@@ -1801,22 +1772,23 @@
             }
             if (params.get('title')) {
                 sessionTitle = params.get('title');
-                document.getElementById('student-view-session-title').textContent = sessionTitle;
+                const stTitleEl = document.getElementById('student-view-session-title');
+                if (stTitleEl) stTitleEl.textContent = sessionTitle;
             }
             if (params.get('room')) {
                 activeRoomCode = params.get('room');
             }
 
-            // اگر دانش‌آموز با لینک خودش وارد شده باشد، پنل معلم و دکمه‌های تغییر وضعیت را به کل حذف کن
             if (isStudentUrl || !document.getElementById('teacher-view')) {
                 lockToStudentOnlyView();
                 setInterval(updateLiveTimeUI, 1000);
                 return;
             }
 
-            // حالت معلم
-            document.getElementById('session-title-input').value = sessionTitle;
-            document.getElementById('sync-room-code').value = activeRoomCode;
+            const titleInput = document.getElementById('session-title-input');
+            if (titleInput) titleInput.value = sessionTitle;
+            const roomInput = document.getElementById('sync-room-code');
+            if (roomInput) roomInput.value = activeRoomCode;
             const radio = document.querySelector(`input[name="after-window-action"][value="${afterWindowAction}"]`);
             if (radio) radio.checked = true;
 
@@ -1825,7 +1797,13 @@
             updateShareLink();
             updateLiveTimeUI();
             setInterval(updateLiveTimeUI, 1000);
-        });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', initApp);
+        } else {
+            initApp();
+        }
     </script>
 </body>
 </html>
