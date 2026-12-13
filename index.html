@@ -320,7 +320,7 @@
                     </div>
 
                     <div class="flex flex-wrap items-center gap-2">
-                        <input type="text" id="session-title-input" value="جلسه امروز" placeholder="عنوان جلسه..." class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 w-36 focus:outline-none focus:border-indigo-500">
+                        <input type="text" id="session-title-input" value="جلسه امروز" oninput="onSessionTitleChange()" placeholder="عنوان جلسه..." class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold text-slate-700 w-36 focus:outline-none focus:border-indigo-500">
                         <button onclick="markAllStatus('present')" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 text-xs font-bold transition">همه حاضر</button>
                         <button onclick="resetAllAttendance()" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-rose-100 text-slate-600 hover:text-rose-700 text-xs font-bold transition">پاک کردن لیست</button>
                     </div>
@@ -650,55 +650,61 @@
         };
 
         /* ================================================================
-         * ۳. توابع کمکی تاریخ شمسی، ارقام فارسی و نرمال‌سازی متن
+         * ۲. وضعیت داخلی برنامه و ذخیره‌سازی دائمی (localStorage)
          * ================================================================ */
-        function toPersianDigits(str) {
-            const persianDigits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
-            return String(str).replace(/\d/g, d => persianDigits[d]);
-        }
+        const STORAGE_KEY = 'class27_attendance_persistent_v2';
+        let students = DEFAULT_STUDENTS.map(s => ({ ...s }));
+        let attendanceMap = {};
+        let currentFilter = 'all';
+        let rollCallIndex = 0;
+        let selectedStudentIdForCheckin = null;
+        let isStudentLockedMode = false; // قفل کردن کامل دسترسی به پنل معلم در لینک دانش‌آموز
 
-        function toEnglishDigits(str) {
-            return String(str)
-                .replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-                .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d));
-        }
+        // تنظیمات حالت کلاس و زمان‌بندی چرخشی
+        let classMode = 'inperson'; // 'inperson' | 'virtual'
+        let activeShiftPreset = 1;  // 1 | 2 | 0 (custom)
+        let windowStart = '08:00';
+        let windowEnd = '08:05';
+        let afterWindowAction = 'late'; // 'late' | 'block'
+        let sessionTitle = 'جلسه امروز';
+        let activeRoomCode = '';
 
-        function normalizePersian(text) {
-            if (!text) return '';
-            return toEnglishDigits(text)
-                .replace(/ي/g, 'ی')
-                .replace(/ك/g, 'ک')
-                .replace(/أ|إ|آ/g, 'ا')
-                .replace(/ؤ/g, 'و')
-                .replace(/ئ/g, 'ی')
-                .replace(/ة/g, 'ه')
-                .replace(/[\u200c\u200f\u064B-\u065F]/g, ' ')
-                .replace(/\s+/g, ' ')
-                .trim();
-        }
+        const SHIFT_CONFIGS = {
+            inperson: {
+                1: { start: '08:00', end: '08:05', label: 'هفته اول: ۰۸:۰۰ تا ۰۸:۰۵' },
+                2: { start: '13:00', end: '13:05', label: 'هفته بعد: ۱۳:۰۰ تا ۱۳:۰۵' }
+            },
+            virtual: {
+                1: { start: '15:00', end: '15:15', label: 'هفته اول: ۱۵:۰۰ تا ۱۵:۱۵' },
+                2: { start: '10:00', end: '10:15', label: 'هفته بعد: ۱۰:۰۰ تا ۱۰:۱۵' }
+            }
+        };
 
-        function compactPersian(text) {
-            return normalizePersian(text).replace(/\s+/g, '');
-        }
-
-        function escapeHtml(str) {
-            return String(str || '')
-                .replace(/&/g, '&amp;')
-                .replace(/</g, '&lt;')
-                .replace(/>/g, '&gt;')
-                .replace(/"/g, '&quot;');
-        }
-
-        function getTodayJalali() {
+        function saveStateToStorage() {
+            if (isStudentLockedMode) return;
             try {
-                return new Intl.DateTimeFormat('fa-IR-u-ca-persian', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                }).format(new Date());
+                const payload = {
+                    classMode,
+                    activeShiftPreset,
+                    windowStart,
+                    windowEnd,
+                    afterWindowAction,
+                    sessionTitle,
+                    activeRoomCode,
+                    attendanceMap,
+                    students
+                };
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+            } catch (e) {}
+        }
+
+        function loadStateFromStorage() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (!raw) return null;
+                return JSON.parse(raw);
             } catch (e) {
-                return 'امروز';
+                return null;
             }
         }
 
@@ -775,7 +781,27 @@
             return `بازه ${toPersianDigits(windowStart)} تا ${toPersianDigits(windowEnd)}`;
         }
 
-        function setClassMode(mode) {
+        function syncShiftButtonsUI() {
+            const btn1 = document.getElementById('shift-btn-1');
+            const btn2 = document.getElementById('shift-btn-2');
+            if (!btn1 || !btn2) return;
+
+            btn1.textContent = SHIFT_CONFIGS[classMode][1].label;
+            btn2.textContent = SHIFT_CONFIGS[classMode][2].label;
+
+            if (activeShiftPreset === 1) {
+                btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+                btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+            } else if (activeShiftPreset === 2) {
+                btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
+                btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+            } else {
+                btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+                btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+            }
+        }
+
+        function setClassMode(mode, keepCustomTime = false) {
             classMode = mode;
             const inpersonBtn = document.getElementById('mode-btn-inperson');
             const virtualBtn = document.getElementById('mode-btn-virtual');
@@ -793,6 +819,18 @@
                 }
             }
 
+            if (keepCustomTime && activeShiftPreset === 0) {
+                const wsInput = document.getElementById('window-start-input');
+                const weInput = document.getElementById('window-end-input');
+                if (wsInput) wsInput.value = windowStart;
+                if (weInput) weInput.value = windowEnd;
+                syncShiftButtonsUI();
+                updateLiveTimeUI();
+                saveStateToStorage();
+                if (!isStudentLockedMode) updateShareLink();
+                return;
+            }
+
             const preset = activeShiftPreset === 2 ? 2 : 1;
             applyShiftPreset(preset);
         }
@@ -808,38 +846,31 @@
             if (wsInput) wsInput.value = windowStart;
             if (weInput) weInput.value = windowEnd;
 
-            const btn1 = document.getElementById('shift-btn-1');
-            const btn2 = document.getElementById('shift-btn-2');
-            if (btn1 && btn2) {
-                btn1.textContent = SHIFT_CONFIGS[classMode][1].label;
-                btn2.textContent = SHIFT_CONFIGS[classMode][2].label;
-
-                if (presetNum === 1) {
-                    btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
-                    btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
-                } else {
-                    btn2.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200 transition';
-                    btn1.className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
-                }
-            }
-
+            syncShiftButtonsUI();
             updateLiveTimeUI();
+            saveStateToStorage();
             if (!isStudentLockedMode) updateShareLink();
         }
 
         function rotateNextWeekShift() {
             const nextPreset = activeShiftPreset === 1 ? 2 : 1;
             applyShiftPreset(nextPreset);
-            showToast(`نوبت زمانی به ${SHIFT_CONFIGS[classMode][nextPreset].label} تغییر کرد.`, 'info');
+            showToast(`نوبت زمانی به ${SHIFT_CONFIGS[classMode][nextPreset].label} تغییر کرد و ذخیره شد.`, 'info');
         }
 
         function onCustomTimeChange() {
             activeShiftPreset = 0;
             windowStart = document.getElementById('window-start-input').value || '08:00';
             windowEnd = document.getElementById('window-end-input').value || '08:05';
-            document.getElementById('shift-btn-1').className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
-            document.getElementById('shift-btn-2').className = 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition';
+            syncShiftButtonsUI();
             updateLiveTimeUI();
+            saveStateToStorage();
+            updateShareLink();
+        }
+
+        function onSessionTitleChange() {
+            sessionTitle = document.getElementById('session-title-input').value || 'جلسه امروز';
+            saveStateToStorage();
             updateShareLink();
         }
 
@@ -906,6 +937,7 @@
             }
 
             attendanceMap[studentId] = { status, time, method, note };
+            saveStateToStorage();
             if (!isStudentLockedMode) {
                 renderAll();
             }
@@ -917,6 +949,7 @@
             students.forEach(s => {
                 attendanceMap[s.id] = { status, time, method: 'گروهی', note: '' };
             });
+            saveStateToStorage();
             renderAll();
             syncToCloudIfEnabled();
             showToast('وضعیت همه دانش‌آموزان به‌روزرسانی شد.', 'success');
@@ -925,6 +958,7 @@
         function resetAllAttendance() {
             attendanceMap = {};
             rollCallIndex = 0;
+            saveStateToStorage();
             renderAll();
             syncToCloudIfEnabled();
             showToast('لیست حضور و غیاب پاک شد.', 'info');
@@ -1377,6 +1411,7 @@
             const title = document.getElementById('session-title-input').value.trim();
             if (title) params.set('title', title);
             const room = document.getElementById('sync-room-code').value.trim();
+            activeRoomCode = room;
             if (room) params.set('room', room);
 
             const fullUrl = `${baseUrl}?${params.toString()}#student`;
@@ -1384,6 +1419,7 @@
 
             const inviteText = `سلام دانش‌آموزان عزیز 🌷\nلطفاً برای ثبت حضور در کلاس ${getClassModeLabel()} (${title || 'جلسه امروز'})، در بازه ساعت ${toPersianDigits(windowStart)} تا ${toPersianDigits(windowEnd)} وارد لینک زیر شوید و نام خود را ثبت کنید:\n🔗 ${fullUrl}`;
             document.getElementById('invite-message-preview').textContent = inviteText;
+            saveStateToStorage();
             updateLiveTimeUI();
         }
 
@@ -1693,6 +1729,7 @@
                 }
             });
             students = updated;
+            saveStateToStorage();
             renderAll();
             showToast('تغییرات اسامی با موفقیت ذخیره شد!', 'success');
         }
@@ -1700,6 +1737,7 @@
         function addNewStudentRow() {
             const nextId = students.length ? Math.max(...students.map(s => s.id)) + 1 : 1;
             students.push({ id: nextId, firstName: 'دانش‌آموز', lastName: 'جدید' });
+            saveStateToStorage();
             renderEditStudentsList();
             renderAll();
         }
@@ -1707,7 +1745,6 @@
         /* ================================================================
          * ۱۳. همگام‌سازی اختیاری بین دستگاه‌ها با کد اتاق
          * ================================================================ */
-        let activeRoomCode = '';
         async function syncToCloudIfEnabled() {
             const roomInput = document.getElementById('sync-room-code');
             const room = (roomInput ? roomInput.value.trim() : '') || activeRoomCode;
@@ -1729,6 +1766,19 @@
             document.getElementById('jalali-date-badge').textContent = todayStr;
             document.getElementById('student-view-date').textContent = todayStr;
 
+            const saved = loadStateFromStorage();
+            if (saved) {
+                if (saved.classMode === 'virtual' || saved.classMode === 'inperson') classMode = saved.classMode;
+                if (typeof saved.activeShiftPreset === 'number') activeShiftPreset = saved.activeShiftPreset;
+                if (typeof saved.windowStart === 'string' && saved.windowStart) windowStart = saved.windowStart;
+                if (typeof saved.windowEnd === 'string' && saved.windowEnd) windowEnd = saved.windowEnd;
+                if (saved.afterWindowAction === 'late' || saved.afterWindowAction === 'block') afterWindowAction = saved.afterWindowAction;
+                if (typeof saved.sessionTitle === 'string' && saved.sessionTitle) sessionTitle = saved.sessionTitle;
+                if (typeof saved.activeRoomCode === 'string') activeRoomCode = saved.activeRoomCode;
+                if (saved.attendanceMap && typeof saved.attendanceMap === 'object') attendanceMap = saved.attendanceMap;
+                if (Array.isArray(saved.students) && saved.students.length > 0) students = saved.students;
+            }
+
             const searchPart = window.location.search || (window.location.hash.includes('?') ? '?' + window.location.hash.split('?')[1] : '');
             const params = new URLSearchParams(searchPart);
             const isStudentUrl = params.get('mode') === 'student' || window.location.hash.includes('student');
@@ -1740,15 +1790,18 @@
 
             if (params.get('ws')) {
                 windowStart = params.get('ws');
+                activeShiftPreset = 0;
             }
             if (params.get('we')) {
                 windowEnd = params.get('we');
+                activeShiftPreset = 0;
             }
             if (params.get('aw')) {
                 afterWindowAction = params.get('aw');
             }
             if (params.get('title')) {
-                document.getElementById('student-view-session-title').textContent = params.get('title');
+                sessionTitle = params.get('title');
+                document.getElementById('student-view-session-title').textContent = sessionTitle;
             }
             if (params.get('room')) {
                 activeRoomCode = params.get('room');
@@ -1762,20 +1815,12 @@
             }
 
             // حالت معلم
-            setClassMode(classMode);
-            if (params.get('ws')) document.getElementById('window-start-input').value = windowStart;
-            if (params.get('we')) document.getElementById('window-end-input').value = windowEnd;
-            if (params.get('aw')) {
-                const radio = document.querySelector(`input[name="after-window-action"][value="${afterWindowAction}"]`);
-                if (radio) radio.checked = true;
-            }
-            if (params.get('title')) {
-                document.getElementById('session-title-input').value = params.get('title');
-            }
-            if (params.get('room')) {
-                document.getElementById('sync-room-code').value = params.get('room');
-            }
+            document.getElementById('session-title-input').value = sessionTitle;
+            document.getElementById('sync-room-code').value = activeRoomCode;
+            const radio = document.querySelector(`input[name="after-window-action"][value="${afterWindowAction}"]`);
+            if (radio) radio.checked = true;
 
+            setClassMode(classMode, activeShiftPreset === 0);
             renderAll();
             updateShareLink();
             updateLiveTimeUI();
