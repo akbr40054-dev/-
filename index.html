@@ -6,7 +6,7 @@
     <title>دستیار هوشمند حضور و غیاب کلاس</title>
     <style>
         /* =================================================================
-         * استایل کاملاً داخلی و بدون نیاز به اینترنت خارجی یا فیلترشکن
+         * استایل کاملاً داخلی و بدون وابستگی به CDN خارجی (اجرای سریع بدون فیلترشکن)
          * ================================================================= */
         :root {
             --bg: #f1f5f9;
@@ -36,7 +36,6 @@
             --violet: #7c3aed;
             --violet-hover: #6d28d9;
             --radius: 16px;
-            --radius-sm: 12px;
             --shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
             --shadow-lg: 0 10px 25px rgba(15, 23, 42, 0.08);
         }
@@ -64,11 +63,17 @@
             cursor: pointer;
             border: none;
             background: transparent;
-            transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease, border-color 0.15s ease;
+            transition: background-color 0.15s ease, color 0.15s ease, transform 0.1s ease, border-color 0.15s ease, opacity 0.15s ease;
         }
 
         button:active {
             transform: scale(0.97);
+        }
+
+        button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+            transform: none;
         }
 
         .hidden {
@@ -245,6 +250,25 @@
             border-top: 1px solid #f1f5f9;
             padding-top: 12px;
             margin-top: 12px;
+        }
+
+        /* نوار همگام‌سازی زنده */
+        .sync-bar {
+            background: linear-gradient(to left, #ecfdf5, #ffffff);
+            border: 1px solid var(--emerald-border);
+            border-radius: var(--radius);
+            padding: 10px 14px;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            font-size: 12px;
+        }
+
+        .sync-bar.sync-warn {
+            background: linear-gradient(to left, #fffbeb, #ffffff);
+            border-color: var(--amber-border);
         }
 
         /* دکمه‌های حالت کلاس و نوبت */
@@ -878,6 +902,20 @@
     <!-- ===================================================================== -->
     <main id="teacher-view" class="container">
 
+        <!-- نوار وضعیت دریافت زنده حضور دانش‌آموزان -->
+        <section id="sync-status-bar" class="sync-bar">
+            <div class="row-gap">
+                <span id="sync-dot" class="dot-live"></span>
+                <strong id="sync-status-text" style="color:#065f46;">دریافت خودکار حضور دانش‌آموزان فعال است</strong>
+                <span id="sync-last-time" style="color:#64748b;font-size:11px;"></span>
+            </div>
+            <div class="row-gap">
+                <button id="btn-manual-sync" type="button" onclick="manualRefreshSync()" class="btn btn-emerald-soft" style="padding:6px 12px;">
+                    ↻ دریافت حضورهای جدید
+                </button>
+            </div>
+        </section>
+
         <!-- تنظیم نوع کلاس و زمان‌بندی چرخشی -->
         <section class="card">
             <div class="row-between">
@@ -1078,9 +1116,9 @@
         <div id="tab-link" class="hidden">
             <div class="card" style="display:flex;flex-direction:column;gap:16px;">
                 <div>
-                    <h2 style="font-size:16px;font-weight:800;">لینک اختصاصی ثبت حضور دانش‌آموزان (بدون دسترسی به پنل معلم)</h2>
+                    <h2 style="font-size:16px;font-weight:800;">لینک اختصاصی ثبت حضور دانش‌آموزان (متصل به پنل معلم)</h2>
                     <p style="font-size:13px;color:#64748b;margin-top:4px;">
-                        این لینک دقیقاً با بازه زمانی انتخاب‌شده شما (<strong id="link-desc-window" style="color:#0f172a;">۰۸:۰۰ تا ۰۸:۰۵</strong>) ساخته می‌شود. هر بار نوبت یا ساعت را تغییر دادید، کافی است لینک جدید زیر را کپی و در گروه ارسال کنید.
+                        دانش‌آموز با باز کردن این لینک فقط فرم ثبت حضور را می‌بیند و به محض ثبت نام، حضور او <strong>به‌صورت خودکار در پنل شما ثبت می‌شود</strong>. بازه زمانی (<strong id="link-desc-window" style="color:#0f172a;">۰۸:۰۰ تا ۰۸:۰۵</strong>) نیز درون لینک تنظیم شده است.
                     </p>
                 </div>
 
@@ -1108,11 +1146,7 @@
                 </div>
 
                 <div id="local-preview-warning" class="notice-box notice-amber hidden">
-                    <strong>توجه:</strong> شما الان در محیط پیش‌نمایش هستید. پس از آپلود این فایل روی گیت‌هاب، لینک بالا مستقیماً در اینترنت عمومی بدون فیلترشکن باز می‌شود. همچنین می‌توانید نسخه مستقل دانش‌آموز را دانلود کنید:
-                    <div class="row-gap" style="margin-top:8px;">
-                        <button type="button" onclick="downloadStudentStandaloneFile()" class="btn btn-primary">دانلود فایل مستقل دانش‌آموز</button>
-                        <button type="button" onclick="switchTeacherTab('smart')" class="btn btn-white">روش سریع پیام در گروه</button>
-                    </div>
+                    <strong>توجه:</strong> شما الان در محیط پیش‌نمایش هستید. پس از آپلود این فایل روی گیت‌هاب با نام <code>index.html</code>، لینک بالا مستقیماً در اینترنت عمومی باز می‌شود و حضور بچه‌ها زنده به پنل شما ارسال می‌گردد.
                 </div>
 
                 <div class="invite-preview">
@@ -1121,7 +1155,17 @@
                 </div>
 
                 <div class="notice-box notice-emerald">
-                    <strong>نکته مهم جمع‌آوری حضورها بدون فیلترشکن:</strong> پس از اینکه دانش‌آموزان در صفحه خود حضور زدند، می‌توانند با یک لمس دکمه «کپی رسید حضور» را زده و در گروه بفرستند؛ سپس شما پیام‌های گروه را کپی کرده و در تب <strong>«تشخیص خودکار پیام‌ها»</strong> بچسبانید تا بلافاصله لیست دقیق غایبین و تاخیری‌ها را ببینید.
+                    <strong>همگام‌سازی خودکار دوگانه فعال است:</strong>
+                    <br>۱) وقتی دانش‌آموز روی گوشی خودش نامش را ثبت کند، به شکل آنلاین و خودکار در لیست پنل معلم شما ثبت می‌شود (حتی اگر صفحه شما در آن لحظه بسته باشد، با باز کردن پنل و زدن «دریافت حضورهای جدید» تمام حضورهای ۱۲ ساعت اخیر دریافت می‌شوند).
+                    <br>۲) در صورتی که اینترنت دانش‌آموز ضعیف باشد، همچنان دکمه «کپی متن حضور» برای ارسال در گروه و تحلیل در تب «تشخیص خودکار پیام‌ها» در اختیار او قرار می‌گیرد.
+                </div>
+
+                <div style="background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
+                    <div class="row-gap">
+                        <span style="color:#64748b;font-weight:700;">کد کانال همگام‌سازی کلاس:</span>
+                        <code id="sync-room-badge" style="background:#eef2ff;color:#4338ca;padding:3px 8px;border-radius:8px;font-weight:700;direction:ltr;"></code>
+                    </div>
+                    <span style="color:#64748b;font-size:11px;">به‌صورت خودکار داخل لینک دانش‌آموز قرار می‌گیرد</span>
                 </div>
             </div>
         </div>
@@ -1232,17 +1276,20 @@
                     <button type="button" onclick="clearSelectedStudent()" style="font-size:12px;font-weight:700;color:#64748b;">تغییر</button>
                 </div>
 
-                <button type="button" onclick="submitStudentCheckin()" class="btn btn-emerald btn-full">
+                <button id="student-submit-btn" type="button" onclick="submitStudentCheckin()" class="btn btn-emerald btn-full">
                     ثبت حضور من در کلاس
                 </button>
             </div>
 
             <div id="student-receipt-box" class="receipt-box hidden">
                 <div style="width:46px;height:46px;border-radius:50%;background:var(--emerald);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto;font-size:22px;font-weight:800;">✓</div>
-                <h3 style="font-size:16px;font-weight:800;color:#064e3b;">حضور شما با موفقیت ثبت شد!</h3>
+                <h3 style="font-size:16px;font-weight:800;color:#064e3b;">حضور شما ثبت شد!</h3>
+                <div id="student-sync-badge" class="pill pill-emerald" style="justify-content:center;text-align:center;">
+                    🟢 ارسال خودکار به پنل معلم با موفقیت انجام شد.
+                </div>
                 <div id="student-receipt-details" class="receipt-details"></div>
                 <button type="button" onclick="copyStudentReceiptText()" class="btn btn-primary btn-full" style="font-size:13px;padding:11px;">
-                    کپی متن حضور برای ارسال در گروه کلاس
+                    کپی متن حضور (در صورت نیاز به ارسال در گروه)
                 </button>
                 <button type="button" onclick="resetStudentForm()" style="font-size:12px;font-weight:700;color:var(--primary);padding:4px;">
                     ثبت حضور برای دانش‌آموز دیگر
@@ -1294,13 +1341,17 @@
         ];
 
         /* ================================================================
-         * ۲. وضعیت داخلی برنامه و کلید ذخیره دائمی
+         * ۲. وضعیت داخلی برنامه و کلیدهای حافظه و همگام‌سازی زنده
          * ================================================================ */
-        var STORAGE_KEY = 'class27_hozoor_state_v4';
+        var STORAGE_KEY = 'class27_hozoor_state_v5';
+        var LOCAL_EVENTS_KEY = 'class27_hozoor_local_events_v5';
+        var NTFY_BASE = 'https://ntfy.sh/';
+
         var students = DEFAULT_STUDENTS.map(function(s) {
             return { id: s.id, firstName: s.firstName, lastName: s.lastName };
         });
         var attendanceMap = {};
+        var processedEventIds = {};
         var currentFilter = 'all';
         var rollCallIndex = 0;
         var selectedStudentIdForCheckin = null;
@@ -1314,6 +1365,10 @@
         var windowEnd = '08:05';
         var afterWindowAction = 'late';
         var sessionTitle = 'جلسه امروز';
+        var syncRoomId = '';
+        var lastResetAt = 0;
+        var sseConnection = null;
+        var configPublishTimer = null;
 
         var SHIFT_CONFIGS = {
             inperson: {
@@ -1327,7 +1382,28 @@
         };
 
         /* ================================================================
-         * ۳. ذخیره و بازیابی دائمی (localStorage)
+         * ۳. ساخت شناسه ثابت و مشترک کانال کلاس (بین معلم و دانش‌آموز)
+         * ================================================================ */
+        function sanitizeRoomId(str) {
+            return String(str || '').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '').slice(0, 56);
+        }
+
+        function getDefaultRoomId() {
+            try {
+                var raw = (window.location.origin || '') + (window.location.pathname || '');
+                raw = raw.replace(/\/index\.html$/i, '/').replace(/\/+$/, '');
+                if (raw && raw.indexOf('http') === 0) {
+                    var clean = raw.replace(/^https?:\/\//i, '').replace(/[^a-zA-Z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+                    if (clean.length > 0) {
+                        return sanitizeRoomId('hz_' + clean);
+                    }
+                }
+            } catch (e) {}
+            return 'hz_class27_hozoor_main';
+        }
+
+        /* ================================================================
+         * ۴. ذخیره و بازیابی دائمی (localStorage) + همگام‌سازی تب‌های یک دستگاه
          * ================================================================ */
         function saveStateToStorage() {
             if (isStudentLockedMode) return;
@@ -1339,7 +1415,10 @@
                     windowEnd: windowEnd,
                     afterWindowAction: afterWindowAction,
                     sessionTitle: sessionTitle,
+                    syncRoomId: syncRoomId,
+                    lastResetAt: lastResetAt,
                     attendanceMap: attendanceMap,
+                    processedEventIds: processedEventIds,
                     students: students
                 };
                 window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
@@ -1355,8 +1434,299 @@
             }
         }
 
+        // ذخیره رویداد ثبت حضور دانش‌آموز در صف مشترک مرورگر (برای کارکرد آنی روی یک گوشی حتی آفلاین)
+        function pushLocalCheckinEvent(evt) {
+            try {
+                var raw = window.localStorage.getItem(LOCAL_EVENTS_KEY);
+                var list = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(list)) list = [];
+                list.push(evt);
+                if (list.length > 120) list = list.slice(list.length - 120);
+                window.localStorage.setItem(LOCAL_EVENTS_KEY, JSON.stringify(list));
+            } catch (e) {}
+        }
+
+        function consumeLocalCheckinQueue(showNotification) {
+            if (isStudentLockedMode) return 0;
+            var applied = 0;
+            try {
+                var raw = window.localStorage.getItem(LOCAL_EVENTS_KEY);
+                if (!raw) return 0;
+                var list = JSON.parse(raw);
+                if (!Array.isArray(list)) return 0;
+                for (var i = 0; i < list.length; i++) {
+                    if (applyIncomingCheckinEvent(list[i], showNotification)) {
+                        applied++;
+                    }
+                }
+            } catch (e) {}
+            return applied;
+        }
+
         /* ================================================================
-         * ۴. توابع کمکی فارسی، تاریخ شمسی و اعلان‌ها
+         * ۵. همگام‌سازی زنده آنلاین بین گوشی دانش‌آموز و پنل معلم (ntfy.sh)
+         *    - بدون نیاز به سرور شخصی یا ثبت‌نام
+         *    - بدون تداخل هنگام ثبت همزمان ۳۵ دانش‌آموز (Append-only)
+         * ================================================================ */
+        function updateSyncStatusUI(state, text) {
+            var bar = document.getElementById('sync-status-bar');
+            var textEl = document.getElementById('sync-status-text');
+            var dotEl = document.getElementById('sync-dot');
+            var timeEl = document.getElementById('sync-last-time');
+            if (!bar || !textEl) return;
+
+            if (state === 'ok') {
+                bar.className = 'sync-bar';
+                textEl.style.color = '#065f46';
+                if (dotEl) dotEl.style.background = '#10b981';
+            } else {
+                bar.className = 'sync-bar sync-warn';
+                textEl.style.color = '#92400e';
+                if (dotEl) dotEl.style.background = '#f59e0b';
+            }
+            textEl.textContent = text;
+            if (timeEl) {
+                timeEl.textContent = '(آخرین بررسی: ' + getCurrentTimeFa() + ')';
+            }
+        }
+
+        function publishEventToCloud(payload) {
+            if (!syncRoomId || typeof fetch === 'undefined') {
+                return Promise.resolve(false);
+            }
+            var url = NTFY_BASE + encodeURIComponent(syncRoomId);
+            var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+            var timeoutId = null;
+            if (controller) {
+                timeoutId = setTimeout(function() {
+                    try { controller.abort(); } catch (e) {}
+                }, 8000);
+            }
+
+            return fetch(url, {
+                method: 'POST',
+                body: JSON.stringify(payload),
+                signal: controller ? controller.signal : undefined
+            }).then(function(res) {
+                if (timeoutId) clearTimeout(timeoutId);
+                return Boolean(res && res.ok);
+            }).catch(function() {
+                if (timeoutId) clearTimeout(timeoutId);
+                return false;
+            });
+        }
+
+        // ارسال تنظیمات ساعت و نوبت کلاس به کانال آنلاین تا صفحه دانش‌آموز همیشه ساعت جدید را بگیرد
+        function schedulePublishConfigToCloud() {
+            if (isStudentLockedMode || !syncRoomId) return;
+            if (configPublishTimer) clearTimeout(configPublishTimer);
+            configPublishTimer = setTimeout(function() {
+                publishEventToCloud({
+                    type: 'config',
+                    cm: classMode,
+                    ws: windowStart,
+                    we: windowEnd,
+                    aw: afterWindowAction,
+                    title: sessionTitle,
+                    ts: Date.now()
+                });
+            }, 900);
+        }
+
+        // اعمال یک رویداد ثبت حضور دریافتی در پنل معلم بدون تکرار یا بازنویسی اشتباه
+        function applyIncomingCheckinEvent(evt, showNotification) {
+            if (!evt || evt.type !== 'checkin' || !evt.studentId) return false;
+
+            var evtId = String(evt.id || (evt.studentId + '_' + (evt.ts || '')));
+            if (processedEventIds[evtId]) return false;
+
+            // اگر این پیام مربوط به قبل از آخرین پاک‌سازی لیست باشد، نادیده بگیر
+            if (lastResetAt > 0 && evt.ts && Number(evt.ts) < lastResetAt - 30000) {
+                processedEventIds[evtId] = true;
+                return false;
+            }
+
+            var sid = Number(evt.studentId);
+            var studentObj = null;
+            for (var i = 0; i < students.length; i++) {
+                if (students[i].id === sid) { studentObj = students[i]; break; }
+            }
+            if (!studentObj) return false;
+
+            processedEventIds[evtId] = true;
+
+            // اگر دانش‌آموز قبلاً حاضرِ به‌موقع بوده و دوباره پس از مهلت اشتباهاً ثبت کرد، حاضرِ به‌موقع حفظ شود
+            var existing = attendanceMap[sid];
+            if (existing && existing.status === 'present' && evt.status === 'late') {
+                saveStateToStorage();
+                return false;
+            }
+
+            attendanceMap[sid] = {
+                status: evt.status === 'late' ? 'late' : 'present',
+                time: evt.time || getCurrentTimeFa(),
+                method: 'لینک دانش‌آموز',
+                note: evt.note || ''
+            };
+
+            saveStateToStorage();
+            renderAll();
+
+            if (showNotification) {
+                var fullName = studentObj.firstName + ' ' + studentObj.lastName;
+                var msg = evt.status === 'late'
+                    ? '⏳ ' + fullName + ' با تاخیر حضور خود را ثبت کرد.'
+                    : '✅ ' + fullName + ' همین الان حضور خود را ثبت کرد!';
+                showToast(msg, 'success');
+            }
+            return true;
+        }
+
+        function handleNtfyLine(lineText, showNotification) {
+            if (!lineText || !lineText.trim()) return 0;
+            try {
+                var envelope = JSON.parse(lineText);
+                if (envelope.event !== 'message' || !envelope.message) return 0;
+                var payload = JSON.parse(envelope.message);
+                if (!payload || typeof payload !== 'object') return 0;
+
+                if (payload.type === 'checkin') {
+                    if (!payload.id && envelope.id) payload.id = envelope.id;
+                    return applyIncomingCheckinEvent(payload, showNotification) ? 1 : 0;
+                }
+            } catch (e) {}
+            return 0;
+        }
+
+        // دریافت تمام حضورهای ثبت‌شده در ۱۲ ساعت اخیر از سرور همگام‌سازی
+        function pollCloudSync(showNotification, isManual) {
+            if (isStudentLockedMode || !syncRoomId || typeof fetch === 'undefined') {
+                return Promise.resolve(0);
+            }
+            var url = NTFY_BASE + encodeURIComponent(syncRoomId) + '/json?poll=1&since=12h';
+            return fetch(url).then(function(res) {
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                return res.text();
+            }).then(function(text) {
+                var lines = text.split(/\r?\n/);
+                var newCount = 0;
+                for (var i = 0; i < lines.length; i++) {
+                    newCount += handleNtfyLine(lines[i], showNotification);
+                }
+                updateSyncStatusUI('ok', 'دریافت آنلاین و خودکار حضور دانش‌آموزان فعال است');
+                if (isManual) {
+                    if (newCount > 0) {
+                        showToast(toPersianDigits(newCount) + ' حضور جدید دریافت و ثبت شد!', 'success');
+                    } else {
+                        showToast('لیست به‌روز است؛ حضور جدیدی ثبت نشده بود.', 'info');
+                    }
+                }
+                return newCount;
+            }).catch(function() {
+                updateSyncStatusUI('warn', 'اتصال آنلاین برقرار نشد (همگام‌سازی روی همین دستگاه و کپی پیام فعال است)');
+                if (isManual) {
+                    showToast('اتصال اینترنتی برای همگام‌سازی زنده برقرار نشد.', 'warning');
+                }
+                return 0;
+            });
+        }
+
+        function manualRefreshSync() {
+            var btn = document.getElementById('btn-manual-sync');
+            if (btn) {
+                btn.disabled = true;
+                btn.textContent = 'در حال دریافت...';
+            }
+            var localAdded = consumeLocalCheckinQueue(true);
+            pollCloudSync(true, localAdded === 0).finally(function() {
+                if (btn) {
+                    btn.disabled = false;
+                    btn.textContent = '↻ دریافت حضورهای جدید';
+                }
+            });
+        }
+
+        function startTeacherLiveSync() {
+            if (isStudentLockedMode || !syncRoomId) return;
+
+            // ۱. دریافت فوری از حافظه مشترک همین دستگاه
+            consumeLocalCheckinQueue(false);
+
+            // ۲. گوش دادن به تغییرات تب‌های دیگر روی همین گوشی
+            window.addEventListener('storage', function(e) {
+                if (e.key === LOCAL_EVENTS_KEY) {
+                    consumeLocalCheckinQueue(true);
+                }
+            });
+
+            // ۳. دریافت فوری حضورهای ثبت‌شده قبلی از سرور آنلاین
+            pollCloudSync(false, false);
+
+            // ۴. اتصال زنده لحظه‌ای (EventSource / SSE)
+            if (typeof EventSource !== 'undefined') {
+                try {
+                    if (sseConnection) sseConnection.close();
+                    sseConnection = new EventSource(NTFY_BASE + encodeURIComponent(syncRoomId) + '/sse?since=12h');
+                    sseConnection.onopen = function() {
+                        updateSyncStatusUI('ok', 'اتصال زنده فعال است • حضور بچه‌ها آنی ثبت می‌شود');
+                    };
+                    sseConnection.onmessage = function(event) {
+                        if (event && event.data) {
+                            handleNtfyLine(event.data, true);
+                        }
+                    };
+                    sseConnection.onerror = function() {
+                        // در صورت قطع لحظه‌ای، پولینگ دوره‌ای همچنان دریافت را ادامه می‌دهد
+                    };
+                } catch (e) {}
+            }
+
+            // ۵. پشتیبان دوره‌ای هر ۱۰ ثانیه برای موبایل‌هایی که اتصال SSE را در پس‌زمینه متوقف می‌کنند
+            setInterval(function() {
+                consumeLocalCheckinQueue(true);
+                pollCloudSync(true, false);
+            }, 10000);
+        }
+
+        // در صفحه دانش‌آموز: اگر لینک بدون ساعت جدید باز شده باشد، آخرین ساعت تنظیم‌شده توسط معلم را می‌خواند
+        function fetchLatestConfigForStudent() {
+            if (!syncRoomId || typeof fetch === 'undefined') return;
+            var url = NTFY_BASE + encodeURIComponent(syncRoomId) + '/json?poll=1&since=12h';
+            fetch(url).then(function(res) {
+                return res.ok ? res.text() : '';
+            }).then(function(text) {
+                if (!text) return;
+                var lines = text.split(/\r?\n/);
+                var latestCfg = null;
+                for (var i = 0; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    try {
+                        var env = JSON.parse(lines[i]);
+                        if (env.event === 'message' && env.message) {
+                            var p = JSON.parse(env.message);
+                            if (p && p.type === 'config') {
+                                latestCfg = p;
+                            }
+                        }
+                    } catch (e) {}
+                }
+                if (latestCfg) {
+                    if (latestCfg.cm === 'virtual' || latestCfg.cm === 'inperson') classMode = latestCfg.cm;
+                    if (latestCfg.ws) windowStart = latestCfg.ws;
+                    if (latestCfg.we) windowEnd = latestCfg.we;
+                    if (latestCfg.aw === 'late' || latestCfg.aw === 'block') afterWindowAction = latestCfg.aw;
+                    if (latestCfg.title) {
+                        sessionTitle = latestCfg.title;
+                        var tEl = document.getElementById('student-view-session-title');
+                        if (tEl) tEl.textContent = sessionTitle;
+                    }
+                    updateLiveTimeUI();
+                }
+            }).catch(function() {});
+        }
+
+        /* ================================================================
+         * ۶. توابع کمکی فارسی، تاریخ شمسی و اعلان‌ها
          * ================================================================ */
         function toPersianDigits(str) {
             var digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -1435,22 +1805,10 @@
                 setTimeout(function() {
                     if (toast.parentNode) toast.parentNode.removeChild(toast);
                 }, 260);
-            }, 3000);
+            }, 3200);
         }
 
         function copyTextToClipboard(text, successMsg) {
-            if (navigator.clipboard && window.isSecureContext) {
-                navigator.clipboard.writeText(text).then(function() {
-                    showToast(successMsg || 'در حافظه کپی شد!', 'success');
-                }).catch(function() {
-                    fallbackCopy(text, successMsg);
-                });
-            } else {
-                fallbackCopy(text, successMsg);
-            }
-        }
-
-        function fallbackCopy(text, successMsg) {
             var textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -1459,16 +1817,20 @@
             textarea.focus();
             textarea.select();
             try {
-                document.execCommand('copy');
-                showToast(successMsg || 'در حافظه کپی شد!', 'success');
+                var ok = document.execCommand('copy');
+                if (ok) {
+                    showToast(successMsg || 'در حافظه کپی شد!', 'success');
+                } else {
+                    showToast('متن را انتخاب و کپی کنید.', 'warning');
+                }
             } catch (e) {
-                showToast('متن را به صورت دستی انتخاب و کپی کنید.', 'warning');
+                showToast('متن را انتخاب و کپی کنید.', 'warning');
             }
             document.body.removeChild(textarea);
         }
 
         /* ================================================================
-         * ۵. مدیریت حالت کلاس (حضوری/مجازی) و ساعت زنده
+         * ۷. مدیریت حالت کلاس (حضوری/مجازی) و ساعت زنده
          * ================================================================ */
         function parseTimeToMinutes(timeStr) {
             var parts = toEnglishDigits(timeStr || '00:00').split(':');
@@ -1536,6 +1898,7 @@
                 syncShiftButtonsUI();
                 updateLiveTimeUI();
                 saveStateToStorage();
+                schedulePublishConfigToCloud();
                 if (!isStudentLockedMode) updateShareLink();
                 return;
             }
@@ -1558,6 +1921,7 @@
             syncShiftButtonsUI();
             updateLiveTimeUI();
             saveStateToStorage();
+            schedulePublishConfigToCloud();
             if (!isStudentLockedMode) updateShareLink();
         }
 
@@ -1574,12 +1938,14 @@
             syncShiftButtonsUI();
             updateLiveTimeUI();
             saveStateToStorage();
+            schedulePublishConfigToCloud();
             updateShareLink();
         }
 
         function onSessionTitleChange() {
             sessionTitle = document.getElementById('session-title-input').value || 'جلسه امروز';
             saveStateToStorage();
+            schedulePublishConfigToCloud();
             updateShareLink();
         }
 
@@ -1641,7 +2007,7 @@
         }
 
         /* ================================================================
-         * ۶. مدیریت وضعیت حضور و غیاب و خواندن سریع اسامی
+         * ۸. مدیریت وضعیت حضور و غیاب و خواندن سریع اسامی
          * ================================================================ */
         function getStudentRec(studentId) {
             return attendanceMap[studentId] || { status: 'absent', time: '', method: '', note: '' };
@@ -1705,9 +2071,11 @@
             }
             attendanceMap = {};
             rollCallIndex = 0;
+            lastResetAt = Date.now();
+            try { window.localStorage.removeItem(LOCAL_EVENTS_KEY); } catch (e) {}
             saveStateToStorage();
             renderAll();
-            showToast('لیست حضور و غیاب پاک شد.', 'info');
+            showToast('لیست حضور و غیاب برای جلسه جدید پاک شد.', 'info');
         }
 
         function renderRollCallCard() {
@@ -1757,7 +2125,7 @@
         }
 
         /* ================================================================
-         * ۷. رندر آمار، خلاصه غایبین و جدول اصلی
+         * ۹. رندر آمار، خلاصه غایبین و جدول اصلی
          * ================================================================ */
         function renderAll() {
             if (isStudentLockedMode) return;
@@ -1903,7 +2271,7 @@
         }
 
         /* ================================================================
-         * ۸. کپی گزارش‌ها و خروجی اکسل
+         * ۱۰. کپی گزارش‌ها و خروجی اکسل
          * ================================================================ */
         function copyAbsentReport() {
             var unexcused = [], excused = [], late = [];
@@ -2010,7 +2378,7 @@
         }
 
         /* ================================================================
-         * ۹. جابجایی تب‌ها و قفل کامل لینک دانش‌آموز
+         * ۱۱. جابجایی تب‌ها و قفل کامل لینک دانش‌آموز
          * ================================================================ */
         function lockToStudentOnlyView() {
             isStudentLockedMode = true;
@@ -2051,6 +2419,7 @@
                 teacherView.classList.remove('hidden');
                 btnT.className = 'switch-btn active-teacher';
                 btnS.className = 'switch-btn';
+                consumeLocalCheckinQueue(false);
                 renderAll();
             }
         }
@@ -2076,7 +2445,7 @@
         }
 
         /* ================================================================
-         * ۱۰. ساخت لینک دانش‌آموز و دانلود نسخه مستقل
+         * ۱۲. ساخت لینک دانش‌آموز همراه با کد کانال همگام‌سازی زنده
          * ================================================================ */
         function updateShareLink() {
             var radio = document.querySelector('input[name="after-window-action"]:checked');
@@ -2110,6 +2479,7 @@
 
             var queryParts = [
                 'mode=student',
+                'room=' + encodeURIComponent(syncRoomId),
                 'cm=' + encodeURIComponent(classMode),
                 'ws=' + encodeURIComponent(windowStart),
                 'we=' + encodeURIComponent(windowEnd),
@@ -2120,6 +2490,9 @@
             var fullUrl = baseUrl + '?' + queryParts.join('&') + '#student';
             var urlInput = document.getElementById('student-share-url');
             if (urlInput) urlInput.value = fullUrl;
+
+            var roomBadge = document.getElementById('sync-room-badge');
+            if (roomBadge) roomBadge.textContent = syncRoomId;
 
             var inviteText = 'سلام دانش‌آموزان عزیز 🌷\nلطفاً برای ثبت حضور در کلاس ' + getClassModeLabel() + ' (' + (title || 'جلسه امروز') + ')، در بازه ساعت ' + toPersianDigits(windowStart) + ' تا ' + toPersianDigits(windowEnd) + ' وارد لینک زیر شوید و نام خود را ثبت کنید:\n🔗 ' + fullUrl;
             var previewEl = document.getElementById('invite-message-preview');
@@ -2141,35 +2514,8 @@
             copyTextToClipboard(msg, 'متن پیام دعوت برای گروه کپی شد!');
         }
 
-        function downloadStudentStandaloneFile() {
-            updateShareLink();
-            var cloneDoc = document.documentElement.cloneNode(true);
-            var tv = cloneDoc.querySelector('#teacher-view');
-            var sw = cloneDoc.querySelector('#view-switcher-box');
-            var tw = cloneDoc.querySelector('#header-total-wrapper');
-            var sv = cloneDoc.querySelector('#student-view');
-            var ht = cloneDoc.querySelector('#header-main-title');
-            if (tv && tv.parentNode) tv.parentNode.removeChild(tv);
-            if (sw && sw.parentNode) sw.parentNode.removeChild(sw);
-            if (tw && tw.parentNode) tw.parentNode.removeChild(tw);
-            if (ht) ht.textContent = 'سامانه ثبت حضور دانش‌آموزان';
-            if (sv) sv.classList.remove('hidden');
-
-            var htmlContent = '<!DOCTYPE html>\n' + cloneDoc.outerHTML;
-            var blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8;' });
-            var url = URL.createObjectURL(blob);
-            var a = document.createElement('a');
-            a.href = url;
-            a.download = 'فرم_حضور_کلاس.html';
-            document.body.appendChild(a);
-            a.click();
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-            showToast('فایل مستقل دانش‌آموز دانلود شد!', 'success');
-        }
-
         /* ================================================================
-         * ۱۱. منطق صفحه دانش‌آموز
+         * ۱۳. منطق صفحه دانش‌آموز (ثبت حضور و ارسال آنی به پنل معلم)
          * ================================================================ */
         function onStudentNameInput() {
             var raw = document.getElementById('student-name-input').value;
@@ -2258,25 +2604,65 @@
             }
             if (!student) return;
 
-            setStudentStatus(student.id, finalStatus, 'لینک دانش‌آموز', note);
-
             var timeFa = getCurrentTimeFa();
             var timeEn = getCurrentTimeEn();
             var date = getTodayJalali();
             var title = document.getElementById('student-view-session-title').textContent;
             var statusPrefix = finalStatus === 'late' ? '⏳ حاضر با تاخیر' : '✅ حاضر';
 
-            lastReceiptPlainText = student.firstName + ' ' + student.lastName + ' حاضرم (' + timeEn + ')';
+            var checkinPayload = {
+                type: 'checkin',
+                id: 'chk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                studentId: student.id,
+                studentName: student.firstName + ' ' + student.lastName,
+                status: finalStatus,
+                time: timeFa,
+                note: note,
+                ts: Date.now()
+            };
 
-            document.getElementById('student-checkin-form').classList.add('hidden');
-            document.getElementById('student-receipt-box').classList.remove('hidden');
-            document.getElementById('student-receipt-details').innerHTML =
-                '<div><strong>نام دانش‌آموز:</strong> ' + escapeHtml(student.firstName) + ' ' + escapeHtml(student.lastName) + ' (ردیف ' + toPersianDigits(student.id) + ')</div>' +
-                '<div><strong>وضعیت ثبت‌شده:</strong> ' + statusPrefix + (note ? ' (' + escapeHtml(note) + ')' : '') + '</div>' +
-                '<div><strong>زمان ثبت:</strong> ساعت ' + timeFa + ' • ' + date + '</div>' +
-                '<div><strong>جلسه:</strong> ' + escapeHtml(title) + '</div>';
+            // ۱. ذخیره آنی در صف مشترک مرورگر (برای پنل معلم روی همین گوشی)
+            pushLocalCheckinEvent(checkinPayload);
+            if (!isStudentLockedMode) {
+                setStudentStatus(student.id, finalStatus, 'لینک دانش‌آموز', note);
+            }
 
-            showToast('حضور شما با موفقیت ثبت شد!', 'success');
+            var submitBtn = document.getElementById('student-submit-btn');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'در حال ارسال به پنل معلم...';
+            }
+
+            // ۲. ارسال آنلاین و لحظه‌ای به پنل معلم روی گوشی معلم
+            publishEventToCloud(checkinPayload).then(function(sentOnline) {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'ثبت حضور من در کلاس';
+                }
+
+                lastReceiptPlainText = student.firstName + ' ' + student.lastName + ' حاضرم (' + timeEn + ')';
+
+                var syncBadge = document.getElementById('student-sync-badge');
+                if (syncBadge) {
+                    if (sentOnline) {
+                        syncBadge.className = 'pill pill-emerald';
+                        syncBadge.textContent = '🟢 حضور شما به‌صورت آنلاین در پنل معلم ثبت شد.';
+                    } else {
+                        syncBadge.className = 'pill pill-amber';
+                        syncBadge.textContent = '⚠️ اتصال آنلاین به پنل معلم برقرار نشد؛ لطفاً دکمه کپی زیر را بزنید و در گروه ارسال کنید.';
+                    }
+                }
+
+                document.getElementById('student-checkin-form').classList.add('hidden');
+                document.getElementById('student-receipt-box').classList.remove('hidden');
+                document.getElementById('student-receipt-details').innerHTML =
+                    '<div><strong>نام دانش‌آموز:</strong> ' + escapeHtml(student.firstName) + ' ' + escapeHtml(student.lastName) + ' (ردیف ' + toPersianDigits(student.id) + ')</div>' +
+                    '<div><strong>وضعیت ثبت‌شده:</strong> ' + statusPrefix + (note ? ' (' + escapeHtml(note) + ')' : '') + '</div>' +
+                    '<div><strong>زمان ثبت:</strong> ساعت ' + timeFa + ' • ' + date + '</div>' +
+                    '<div><strong>جلسه:</strong> ' + escapeHtml(title) + '</div>';
+
+                showToast(sentOnline ? 'حضور شما در پنل معلم ثبت شد!' : 'رسید ساخته شد؛ لطفاً در گروه ارسال کنید.', sentOnline ? 'success' : 'warning');
+            });
         }
 
         function copyStudentReceiptText() {
@@ -2291,7 +2677,7 @@
         }
 
         /* ================================================================
-         * ۱۲. تحلیل هوشمند پیام‌های کپی‌شده
+         * ۱۴. تحلیل هوشمند پیام‌های کپی‌شده
          * ================================================================ */
         function clearSmartPaste() {
             document.getElementById('smart-paste-input').value = '';
@@ -2412,7 +2798,7 @@
         }
 
         /* ================================================================
-         * ۱۳. ویرایش اسامی کلاس
+         * ۱۵. ویرایش اسامی کلاس
          * ================================================================ */
         function renderEditStudentsList() {
             var container = document.getElementById('edit-students-list');
@@ -2454,7 +2840,7 @@
         }
 
         /* ================================================================
-         * ۱۴. راه‌اندازی اولیه برنامه
+         * ۱۶. راه‌اندازی اولیه برنامه
          * ================================================================ */
         function parseQueryParams() {
             var map = {};
@@ -2485,6 +2871,8 @@
             if (dateBadge) dateBadge.textContent = todayStr;
             if (studentDateBadge) studentDateBadge.textContent = todayStr;
 
+            syncRoomId = getDefaultRoomId();
+
             var saved = loadStateFromStorage();
             if (saved) {
                 if (saved.classMode === 'virtual' || saved.classMode === 'inperson') classMode = saved.classMode;
@@ -2493,25 +2881,32 @@
                 if (typeof saved.windowEnd === 'string' && saved.windowEnd) windowEnd = saved.windowEnd;
                 if (saved.afterWindowAction === 'late' || saved.afterWindowAction === 'block') afterWindowAction = saved.afterWindowAction;
                 if (typeof saved.sessionTitle === 'string' && saved.sessionTitle) sessionTitle = saved.sessionTitle;
+                if (typeof saved.syncRoomId === 'string' && saved.syncRoomId) syncRoomId = sanitizeRoomId(saved.syncRoomId);
+                if (typeof saved.lastResetAt === 'number') lastResetAt = saved.lastResetAt;
                 if (saved.attendanceMap && typeof saved.attendanceMap === 'object') attendanceMap = saved.attendanceMap;
+                if (saved.processedEventIds && typeof saved.processedEventIds === 'object') processedEventIds = saved.processedEventIds;
                 if (Array.isArray(saved.students) && saved.students.length > 0) students = saved.students;
             }
 
             var params = parseQueryParams();
             var isStudentUrl = params.mode === 'student' || (window.location.hash && window.location.hash.indexOf('student') !== -1);
 
+            if (params.room) syncRoomId = sanitizeRoomId(params.room);
             if (params.cm === 'virtual' || params.cm === 'inperson') classMode = params.cm;
             if (params.ws) { windowStart = params.ws; activeShiftPreset = 0; }
             if (params.we) { windowEnd = params.we; activeShiftPreset = 0; }
             if (params.aw === 'late' || params.aw === 'block') afterWindowAction = params.aw;
-            if (params.title) {
-                sessionTitle = params.title;
-                var stTitleEl = document.getElementById('student-view-session-title');
-                if (stTitleEl) stTitleEl.textContent = sessionTitle;
-            }
+            if (params.title) sessionTitle = params.title;
+
+            var stTitleEl = document.getElementById('student-view-session-title');
+            if (stTitleEl) stTitleEl.textContent = sessionTitle;
 
             if (isStudentUrl || !document.getElementById('teacher-view')) {
                 lockToStudentOnlyView();
+                // اگر لینک دانش‌آموز بدون ساعت اختصاصی باز شده باشد، آخرین ساعت تنظیم‌شده معلم را آنلاین بگیر
+                if (!params.ws && !params.we) {
+                    fetchLatestConfigForStudent();
+                }
                 setInterval(updateLiveTimeUI, 1000);
                 return;
             }
@@ -2525,6 +2920,7 @@
             renderAll();
             updateShareLink();
             updateLiveTimeUI();
+            startTeacherLiveSync();
             setInterval(updateLiveTimeUI, 1000);
         }
 
