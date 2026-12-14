@@ -141,18 +141,16 @@
         }
 
         .brand-icon {
-            width: 42px;
-            height: 42px;
+            width: 44px;
+            height: 44px;
             border-radius: 14px;
-            background: linear-gradient(135deg, #4f46e5, #7c3aed);
+            background: linear-gradient(135deg, #4f46e5, #7c3aed, #0ea5e9);
             color: #fff;
             display: flex;
             align-items: center;
             justify-content: center;
-            font-size: 20px;
-            font-weight: 800;
             flex-shrink: 0;
-            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.28);
+            box-shadow: 0 4px 14px rgba(79, 70, 229, 0.3);
         }
 
         .brand h1 {
@@ -212,6 +210,7 @@
             border-radius: 50%;
             background: #10b981;
             display: inline-block;
+            flex-shrink: 0;
         }
 
         /* کانتینر اصلی */
@@ -985,7 +984,12 @@
     <header>
         <div class="header-inner">
             <div class="brand">
-                <div class="brand-icon">✓</div>
+                <div class="brand-icon" aria-hidden="true">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="4" y="3" width="16" height="18" rx="3"></rect>
+                        <path d="M8.5 12.5l2.4 2.4 4.8-5.2"></path>
+                    </svg>
+                </div>
                 <div>
                     <h1 id="header-main-title">دستیار هوشمند حضور و غیاب کلاس</h1>
                     <div class="brand-meta">
@@ -1022,7 +1026,7 @@
         <section id="sync-status-bar" class="sync-bar">
             <div class="row-gap">
                 <span id="sync-dot" class="dot-live"></span>
-                <strong id="sync-status-text" style="color:#065f46;">دریافت خودکار حضور و دلایل غیبت فعال است</strong>
+                <strong id="sync-status-text" style="color:#065f46;">در حال برقراری اتصال زنده با سرورهای همگام‌سازی...</strong>
                 <span id="sync-last-time" style="color:#64748b;font-size:11px;"></span>
             </div>
             <div class="row-gap">
@@ -1130,7 +1134,7 @@
                 لیست و غایبین <span id="tab-excuse-counter" class="badge badge-amber hidden" style="margin-right:4px;">۰</span>
             </button>
             <button type="button" onclick="switchTeacherTab('link')" id="tab-btn-link" class="tab-btn">
-                لینک دانش‌آموز
+                🔗 لینک اعلام غیبت (حضوری)
             </button>
             <button type="button" onclick="switchTeacherTab('smart')" id="tab-btn-smart" class="tab-btn">
                 تشخیص خودکار پیام‌ها
@@ -1191,19 +1195,32 @@
                 </div>
             </div>
 
-            <!-- کارت دلایل غیبت ارسالی دانش‌آموزان (در کلاس حضوری) برای تعیین موجه/غیرموجه توسط معلم -->
+            <!-- کارت لینک و دلایل غیبت ارسالی دانش‌آموزان (در کلاس حضوری) برای تعیین موجه/غیرموجه توسط معلم -->
             <div id="teacher-excuses-section" class="excuses-panel-card">
                 <div class="row-between">
                     <div class="row-gap">
-                        <h2 style="font-size:15px;font-weight:800;color:#0369a1;">📩 علت غیبت ارسالی دانش‌آموزان غایب</h2>
+                        <h2 style="font-size:15px;font-weight:800;color:#0369a1;">📩 لینک و علت غیبت ارسالی دانش‌آموزان (کلاس حضوری)</h2>
                         <span id="excuses-pending-badge" class="badge badge-sky">۰ مورد</span>
                     </div>
                     <div class="row-gap">
-                        <button type="button" onclick="copyStudentLink()" class="btn btn-white" style="padding:5px 10px;font-size:11.5px;color:#0369a1;border-color:var(--sky-border);">
-                            🔗 کپی لینک اعلام غیبت
+                        <button type="button" onclick="switchTeacherTab('link')" class="btn btn-white" style="padding:5px 10px;font-size:11.5px;color:#0369a1;border-color:var(--sky-border);">
+                            تنظیمات و متن پیام لینک
                         </button>
                     </div>
                 </div>
+
+                <!-- باکس مستقیم لینک اعلام علت غیبت در حالت حضوری -->
+                <div style="background:#fff;border:1px solid var(--sky-border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;">
+                    <div style="font-size:12px;font-weight:800;color:#0369a1;">
+                        🔗 لینک مخصوص غایبین کلاس حضوری (ثبت حضور در این لینک بسته است و فقط علت غیبت ارسال می‌شود):
+                    </div>
+                    <div class="url-box">
+                        <input type="text" id="inperson-excuse-url" readonly class="input url-input">
+                        <button type="button" onclick="copyStudentLink()" class="btn btn-sky">کپی لینک اعلام غیبت</button>
+                        <button type="button" onclick="copyInviteMessage()" class="btn btn-emerald">کپی متن پیام برای گروه</button>
+                    </div>
+                </div>
+
                 <div id="teacher-excuses-list" style="display:flex;flex-direction:column;gap:10px;"></div>
             </div>
 
@@ -1274,6 +1291,10 @@
         <!-- تب ۲: لینک دانش‌آموز -->
         <div id="tab-link" class="hidden">
             <div class="card" style="display:flex;flex-direction:column;gap:16px;">
+                <div id="link-mode-banner" class="notice-box notice-sky" style="font-weight:800;">
+                    📌 حالت فعال: کلاس حضوری — این لینک فقط برای ارسال علت غیبت دانش‌آموزان غایب است و امکان ثبت حضور ندارد.
+                </div>
+
                 <div>
                     <h2 id="link-tab-title" style="font-size:16px;font-weight:800;">لینک اختصاصی دانش‌آموزان (متصل به پنل معلم)</h2>
                     <p id="link-tab-subtitle" style="font-size:13px;color:#64748b;margin-top:4px;">
@@ -1296,11 +1317,12 @@
                 </div>
 
                 <div style="display:flex;flex-direction:column;gap:8px;">
-                    <label style="font-size:12px;font-weight:700;color:#475569;">لینک مستقیم و قفل‌شده دانش‌آموز:</label>
+                    <label id="student-share-url-label" style="font-size:12px;font-weight:700;color:#475569;">لینک مستقیم و قفل‌شده دانش‌آموز:</label>
                     <div class="url-box">
                         <input type="text" id="student-share-url" readonly class="input url-input">
-                        <button type="button" onclick="copyStudentLink()" class="btn btn-primary">کپی لینک دانش‌آموز</button>
+                        <button type="button" onclick="copyStudentLink()" class="btn btn-primary">کپی لینک</button>
                         <button type="button" onclick="copyInviteMessage()" class="btn btn-emerald">کپی متن پیام برای گروه</button>
+                        <button type="button" onclick="openStudentLinkInNewTab()" class="btn btn-white">باز کردن لینک</button>
                     </div>
                 </div>
 
@@ -1315,9 +1337,10 @@
 
                 <div class="notice-box notice-emerald">
                     <strong>قوانین خودکار فعال روی لینک دانش‌آموز:</strong>
-                    <br>۱) <strong>جلوگیری از ثبت تکراری:</strong> هر دانش‌آموزی که قبلاً حضور زده باشد (توسط خودش یا معلم)، نامش قفل می‌شود و هیچ‌کس دیگر نمی‌تواند برای او ثبت بزند.
-                    <br>۲) <strong>قفل خودکار تا کلاس فردا:</strong> در مجازی ساعت ۱۵ بعد از ۱۷:۰۰، در مجازی ساعت ۱۰ بعد از ۱۲:۰۰، در حضوری ساعت ۸ بعد از ۱۲:۴۵ و در حضوری ساعت ۱۳ بعد از ۱۷:۳۰ سامانه تا شروع کلاس فردا قفل می‌شود.
-                    <br>۳) <strong>کلاس حضوری:</strong> در لینک آنلاین فقط غایبین می‌توانند دلیل غیبت را ارسال کنند و تصمیم موجه یا غیرموجه بودن با معلم است.
+                    <br>۱) <strong>ارسال چندسروره زنده:</strong> هر ثبت دانش‌آموز هم‌زمان از طریق ۳ مسیر آنلاین (EMQX + HiveMQ + ntfy) ارسال می‌شود تا حتی بدون فیلترشکن در چند ثانیه به پنل شما برسد.
+                    <br>۲) <strong>جلوگیری از ثبت تکراری:</strong> هر دانش‌آموزی که قبلاً حضور زده باشد (توسط خودش یا معلم)، نامش قفل می‌شود و هیچ‌کس دیگر نمی‌تواند برای او ثبت بزند.
+                    <br>۳) <strong>قفل خودکار تا کلاس فردا:</strong> در مجازی ساعت ۱۵ بعد از ۱۷:۰۰، در مجازی ساعت ۱۰ بعد از ۱۲:۰۰، در حضوری ساعت ۸ بعد از ۱۲:۴۵ و در حضوری ساعت ۱۳ بعد از ۱۷:۳۰ سامانه تا شروع کلاس فردا قفل می‌شود.
+                    <br>۴) <strong>کلاس حضوری:</strong> در لینک آنلاین فقط غایبین می‌توانند دلیل غیبت را ارسال کنند و تصمیم موجه یا غیرموجه بودن با معلم است.
                 </div>
 
                 <div style="background:#f8fafc;border:1px solid var(--border);border-radius:14px;padding:12px 14px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;font-size:12px;">
@@ -1406,6 +1429,11 @@
                     <span>•</span>
                     <span id="student-view-window-badge" class="badge" style="background:#f1f5f9;color:#334155;">مهلت: ۰۸:۰۰ تا ۱۲:۴۵</span>
                 </div>
+            </div>
+
+            <!-- وضعیت اتصال آنلاین دانش‌آموز به پنل معلم -->
+            <div id="student-conn-pill" class="pill pill-amber" style="justify-content:center;text-align:center;font-size:11.5px;padding:6px 10px;">
+                در حال اتصال آنلاین به پنل معلم...
             </div>
 
             <!-- توضیح اختصاصی در حالت کلاس حضوری -->
@@ -1532,20 +1560,23 @@
         /* ================================================================
          * ۲. وضعیت داخلی برنامه، کلیدهای حافظه و برنامه زمان‌بندی قفل خودکار
          * ================================================================ */
-        var STORAGE_KEY = 'class27_hozoor_state_v6';
-        var LOCAL_EVENTS_KEY = 'class27_hozoor_local_events_v6';
+        var STORAGE_KEY = 'class27_hozoor_state_v7';
+        var LOCAL_EVENTS_KEY = 'class27_hozoor_local_events_v7';
         var NTFY_BASE = 'https://ntfy.sh/';
+        var MQTT_BROKERS = [
+            { name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+            { name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
+        ];
 
         var students = DEFAULT_STUDENTS.map(function(s) {
             return { id: s.id, firstName: s.firstName, lastName: s.lastName };
         });
         var attendanceMap = {};
-        var absenceExcuses = {}; // { [studentId]: { reason, time, ts, decision: 'pending'|'excused'|'absent' } }
+        var absenceExcuses = {};
         var processedEventIds = {};
 
-        // وضعیت ثبت‌شده‌های امروز برای جلوگیری از ثبت تکراری در صفحه دانش‌آموز
-        var checkedInStudentIds = {};        // دانش‌آموزانی که امروز حاضر/با تاخیر ثبت شده‌اند
-        var submittedExcuseStudentIds = {};  // دانش‌آموزانی که امروز دلیل غیبت ارسال کرده‌اند
+        var checkedInStudentIds = {};
+        var submittedExcuseStudentIds = {};
 
         var currentFilter = 'all';
         var rollCallIndex = 0;
@@ -1564,12 +1595,15 @@
         var autoDetectLate = true;
         var sessionTitle = 'جلسه امروز';
         var syncRoomId = '';
+        var sessionNonce = '';
         var lastResetAt = 0;
-        var sseConnection = null;
-        var configPublishTimer = null;
         var urlConfigTs = 0;
 
-        // برنامه زمانی دقیق با ساعت قفل نهایی برای هر نوبت
+        var mqttClients = [];
+        var ntfyOnlineOk = false;
+        var broadcastChan = null;
+        var configPublishTimer = null;
+
         var SHIFT_CONFIGS = {
             inperson: {
                 1: { start: '08:00', end: '08:05', lock: '12:45', label: 'نوبت ۱: ۰۸:۰۰ تا ۰۸:۰۵ (قفل ۱۲:۴۵)' },
@@ -1582,10 +1616,317 @@
         };
 
         /* ================================================================
-         * ۳. ساخت شناسه ثابت کانال همگام‌سازی کلاس
+         * ۳. کلاینت سبک و کاملاً داخلی MQTT 3.1.1 روی WebSocket امن (بدون CDN)
+         *    با پشتیبانی از QoS 1 + Retain + PUBACK برای اطمینان ۱۰۰٪ از ارسال
+         * ================================================================ */
+        function utf8Encode(str) {
+            var s = String(str || '');
+            if (typeof TextEncoder !== 'undefined') {
+                return new TextEncoder().encode(s);
+            }
+            var encoded = unescape(encodeURIComponent(s));
+            var arr = new Uint8Array(encoded.length);
+            for (var i = 0; i < encoded.length; i++) arr[i] = encoded.charCodeAt(i);
+            return arr;
+        }
+
+        function utf8Decode(bytes) {
+            if (!bytes || !bytes.length) return '';
+            if (typeof TextDecoder !== 'undefined') {
+                return new TextDecoder('utf-8').decode(bytes);
+            }
+            var s = '';
+            for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]);
+            try { return decodeURIComponent(escape(s)); } catch (e) { return s; }
+        }
+
+        function concatBytes(parts) {
+            var total = 0;
+            for (var i = 0; i < parts.length; i++) total += parts[i].length;
+            var out = new Uint8Array(total);
+            var offset = 0;
+            for (var j = 0; j < parts.length; j++) {
+                out.set(parts[j], offset);
+                offset += parts[j].length;
+            }
+            return out;
+        }
+
+        function encodeRemainingLength(len) {
+            var out = [];
+            do {
+                var digit = len % 128;
+                len = Math.floor(len / 128);
+                if (len > 0) digit = digit | 0x80;
+                out.push(digit);
+            } while (len > 0);
+            return new Uint8Array(out);
+        }
+
+        function encodeMqttStr(str) {
+            var data = utf8Encode(str);
+            var lenBytes = new Uint8Array([(data.length >> 8) & 0xFF, data.length & 0xFF]);
+            return concatBytes([lenBytes, data]);
+        }
+
+        function MiniMqttClient(name, url, topicPrefix, onMessage, onStatusChange) {
+            this.name = name;
+            this.url = url;
+            this.topicPrefix = topicPrefix;
+            this.onMessage = onMessage;
+            this.onStatusChange = onStatusChange;
+            this.ws = null;
+            this.connected = false;
+            this.closedByUser = false;
+            this.pktId = 1;
+            this.rxBuf = new Uint8Array(0);
+            this.pingTimer = null;
+            this.reconnectTimer = null;
+            this.reconnectDelay = 3000;
+            this.pendingAcks = {};
+            this.pendingQueue = [];
+        }
+
+        MiniMqttClient.prototype.nextPacketId = function() {
+            this.pktId = (this.pktId % 65000) + 1;
+            return this.pktId;
+        };
+
+        MiniMqttClient.prototype.connect = function() {
+            if (typeof WebSocket === 'undefined') return;
+            if (this.ws && (this.ws.readyState === 0 || this.ws.readyState === 1)) return;
+
+            var self = this;
+            this.closedByUser = false;
+            this.rxBuf = new Uint8Array(0);
+
+            try {
+                this.ws = new WebSocket(this.url, ['mqtt']);
+                this.ws.binaryType = 'arraybuffer';
+            } catch (e) {
+                this.scheduleReconnect();
+                return;
+            }
+
+            this.ws.onopen = function() {
+                var clientId = 'hz' + Math.random().toString(36).slice(2, 10) + (Date.now() % 10000);
+                var vh = new Uint8Array([0x00, 0x04, 0x4D, 0x51, 0x54, 0x54, 0x04, 0x02, 0x00, 0x28]);
+                var payload = encodeMqttStr(clientId);
+                var body = concatBytes([vh, payload]);
+                var pkt = concatBytes([new Uint8Array([0x10]), encodeRemainingLength(body.length), body]);
+                self.sendRaw(pkt);
+            };
+
+            this.ws.onmessage = function(ev) {
+                if (!ev || !ev.data) return;
+                var chunk = ev.data instanceof ArrayBuffer ? new Uint8Array(ev.data) : null;
+                if (!chunk) return;
+                self.rxBuf = concatBytes([self.rxBuf, chunk]);
+                self.drainRxBuffer();
+            };
+
+            this.ws.onerror = function() {};
+
+            this.ws.onclose = function() {
+                self.connected = false;
+                self.clearPing();
+                self.rejectPendingAcks();
+                if (self.onStatusChange) self.onStatusChange(self.name, false);
+                if (!self.closedByUser) self.scheduleReconnect();
+            };
+        };
+
+        MiniMqttClient.prototype.sendRaw = function(bytes) {
+            try {
+                if (this.ws && this.ws.readyState === 1) {
+                    this.ws.send(bytes);
+                    return true;
+                }
+            } catch (e) {}
+            return false;
+        };
+
+        MiniMqttClient.prototype.clearPing = function() {
+            if (this.pingTimer) {
+                clearInterval(this.pingTimer);
+                this.pingTimer = null;
+            }
+        };
+
+        MiniMqttClient.prototype.startPing = function() {
+            var self = this;
+            this.clearPing();
+            this.pingTimer = setInterval(function() {
+                if (self.connected) {
+                    self.sendRaw(new Uint8Array([0xC0, 0x00]));
+                }
+            }, 25000);
+        };
+
+        MiniMqttClient.prototype.scheduleReconnect = function() {
+            var self = this;
+            if (this.reconnectTimer) return;
+            this.reconnectTimer = setTimeout(function() {
+                self.reconnectTimer = null;
+                self.reconnectDelay = Math.min(15000, Math.round(self.reconnectDelay * 1.4));
+                self.connect();
+            }, this.reconnectDelay);
+        };
+
+        MiniMqttClient.prototype.subscribeWildcard = function() {
+            if (!this.connected) return;
+            var pid = this.nextPacketId();
+            var filter = this.topicPrefix + '#';
+            var body = concatBytes([
+                new Uint8Array([(pid >> 8) & 0xFF, pid & 0xFF]),
+                encodeMqttStr(filter),
+                new Uint8Array([0x01])
+            ]);
+            var pkt = concatBytes([new Uint8Array([0x82]), encodeRemainingLength(body.length), body]);
+            this.sendRaw(pkt);
+        };
+
+        MiniMqttClient.prototype.publish = function(topic, payloadStr, retain) {
+            var self = this;
+            return new Promise(function(resolve) {
+                var item = {
+                    topic: topic,
+                    payloadStr: String(payloadStr == null ? '' : payloadStr),
+                    retain: Boolean(retain),
+                    resolve: resolve,
+                    timer: null
+                };
+                item.timer = setTimeout(function() {
+                    var idx = self.pendingQueue.indexOf(item);
+                    if (idx !== -1) self.pendingQueue.splice(idx, 1);
+                    resolve(false);
+                }, 6000);
+
+                if (!self.connected) {
+                    self.pendingQueue.push(item);
+                    self.connect();
+                    return;
+                }
+                self.transmitPublish(item);
+            });
+        };
+
+        MiniMqttClient.prototype.transmitPublish = function(item) {
+            var self = this;
+            var pid = this.nextPacketId();
+            var fixedByte = item.retain ? 0x33 : 0x32; // QoS 1 + optional Retain
+            var body = concatBytes([
+                encodeMqttStr(item.topic),
+                new Uint8Array([(pid >> 8) & 0xFF, pid & 0xFF]),
+                utf8Encode(item.payloadStr)
+            ]);
+            var pkt = concatBytes([new Uint8Array([fixedByte]), encodeRemainingLength(body.length), body]);
+
+            this.pendingAcks[pid] = function(ok) {
+                if (item.timer) clearTimeout(item.timer);
+                item.resolve(ok);
+            };
+
+            if (!this.sendRaw(pkt)) {
+                delete this.pendingAcks[pid];
+                if (item.timer) clearTimeout(item.timer);
+                item.resolve(false);
+            }
+        };
+
+        MiniMqttClient.prototype.flushQueue = function() {
+            while (this.connected && this.pendingQueue.length > 0) {
+                var next = this.pendingQueue.shift();
+                this.transmitPublish(next);
+            }
+        };
+
+        MiniMqttClient.prototype.rejectPendingAcks = function() {
+            for (var pid in this.pendingAcks) {
+                if (Object.prototype.hasOwnProperty.call(this.pendingAcks, pid)) {
+                    try { this.pendingAcks[pid](false); } catch (e) {}
+                }
+            }
+            this.pendingAcks = {};
+        };
+
+        MiniMqttClient.prototype.drainRxBuffer = function() {
+            while (this.rxBuf.length >= 2) {
+                var multiplier = 1;
+                var remLen = 0;
+                var idx = 1;
+                var completeLen = false;
+
+                while (idx < this.rxBuf.length && idx <= 4) {
+                    var b = this.rxBuf[idx];
+                    remLen += (b & 0x7F) * multiplier;
+                    multiplier *= 128;
+                    idx++;
+                    if ((b & 0x80) === 0) {
+                        completeLen = true;
+                        break;
+                    }
+                }
+
+                if (!completeLen) break;
+                var totalLen = idx + remLen;
+                if (this.rxBuf.length < totalLen) break;
+
+                var pkt = this.rxBuf.subarray(0, totalLen);
+                this.rxBuf = this.rxBuf.slice(totalLen);
+                this.handlePacket(pkt, idx);
+            }
+        };
+
+        MiniMqttClient.prototype.handlePacket = function(pkt, headerLen) {
+            var type = (pkt[0] >> 4) & 0x0F;
+
+            if (type === 2) { // CONNACK
+                if (pkt.length >= 4 && pkt[3] === 0) {
+                    this.connected = true;
+                    this.reconnectDelay = 3000;
+                    this.startPing();
+                    this.subscribeWildcard();
+                    this.flushQueue();
+                    if (this.onStatusChange) this.onStatusChange(this.name, true);
+                }
+            } else if (type === 3) { // PUBLISH
+                var qos = (pkt[0] >> 1) & 0x03;
+                var pos = headerLen;
+                if (pos + 2 > pkt.length) return;
+                var topicLen = (pkt[pos] << 8) | pkt[pos + 1];
+                pos += 2;
+                if (pos + topicLen > pkt.length) return;
+                var topic = utf8Decode(pkt.subarray(pos, pos + topicLen));
+                pos += topicLen;
+
+                if (qos > 0) {
+                    if (pos + 2 > pkt.length) return;
+                    var pid = (pkt[pos] << 8) | pkt[pos + 1];
+                    pos += 2;
+                    if (qos === 1) {
+                        this.sendRaw(new Uint8Array([0x40, 0x02, (pid >> 8) & 0xFF, pid & 0xFF]));
+                    }
+                }
+                var payloadStr = utf8Decode(pkt.subarray(pos));
+                if (this.onMessage) this.onMessage(topic, payloadStr);
+            } else if (type === 4) { // PUBACK
+                if (pkt.length >= headerLen + 2) {
+                    var ackPid = (pkt[headerLen] << 8) | pkt[headerLen + 1];
+                    if (this.pendingAcks[ackPid]) {
+                        var cb = this.pendingAcks[ackPid];
+                        delete this.pendingAcks[ackPid];
+                        cb(true);
+                    }
+                }
+            }
+        };
+
+        /* ================================================================
+         * ۴. ساخت شناسه ثابت کانال همگام‌سازی کلاس و کلید روز جاری
          * ================================================================ */
         function sanitizeRoomId(str) {
-            return String(str || '').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '').slice(0, 56);
+            return String(str || '').replace(/[^a-zA-Z0-9_-]/g, '_').replace(/_+/g, '_').replace(/^_+|_+$/g, '').slice(0, 52);
         }
 
         function getDefaultRoomId() {
@@ -1602,19 +1943,33 @@
             return 'hz_class27_hozoor_main';
         }
 
-        function getStartOfTodayTs() {
+        function getTodayDayKey() {
             var d = new Date();
-            d.setHours(0, 0, 0, 0);
-            return d.getTime();
+            var y = d.getFullYear();
+            var m = String(d.getMonth() + 1).padStart(2, '0');
+            var day = String(d.getDate()).padStart(2, '0');
+            return y + '-' + m + '-' + day;
         }
 
-        function getEffectiveCutoffTs() {
-            var startToday = getStartOfTodayTs();
-            return Math.max(startToday, lastResetAt > 0 ? (lastResetAt - 15000) : 0);
+        function getMqttTopicPrefix() {
+            return 'hz2/' + syncRoomId + '/';
+        }
+
+        function getMqttTopicForEvent(evt) {
+            var prefix = getMqttTopicPrefix();
+            if (!evt || !evt.type) return prefix + 'ev/misc';
+            if (evt.type === 'config') return prefix + 'config';
+            if (evt.type === 'checkin') return prefix + 'ev/chk/' + evt.studentId;
+            if (evt.type === 'excuse') return prefix + 'ev/exc/' + evt.studentId;
+            if (evt.type === 'teacher_mark') return prefix + 'ev/tmk/' + evt.studentId;
+            if (evt.type === 'excuse_decision') return prefix + 'ev/dec/' + evt.studentId;
+            if (evt.type === 'reset') return prefix + 'ev/rst';
+            if (evt.type === 'bulk_mark') return prefix + 'ev/blk';
+            return prefix + 'ev/other';
         }
 
         /* ================================================================
-         * ۴. ذخیره و بازیابی دائمی (localStorage) + صف رویداد مشترک
+         * ۵. ذخیره و بازیابی دائمی (localStorage) + همگام‌سازی یک دستگاه
          * ================================================================ */
         function saveStateToStorage() {
             if (isStudentLockedMode) return;
@@ -1629,6 +1984,7 @@
                     autoDetectLate: autoDetectLate,
                     sessionTitle: sessionTitle,
                     syncRoomId: syncRoomId,
+                    sessionNonce: sessionNonce,
                     lastResetAt: lastResetAt,
                     attendanceMap: attendanceMap,
                     absenceExcuses: absenceExcuses,
@@ -1654,8 +2010,12 @@
                 var list = raw ? JSON.parse(raw) : [];
                 if (!Array.isArray(list)) list = [];
                 list.push(evt);
-                if (list.length > 200) list = list.slice(list.length - 200);
+                if (list.length > 250) list = list.slice(list.length - 250);
                 window.localStorage.setItem(LOCAL_EVENTS_KEY, JSON.stringify(list));
+            } catch (e) {}
+
+            try {
+                if (broadcastChan) broadcastChan.postMessage(evt);
             } catch (e) {}
         }
 
@@ -1677,8 +2037,40 @@
         }
 
         /* ================================================================
-         * ۵. همگام‌سازی زنده آنلاین بین گوشی دانش‌آموز و پنل معلم (ntfy.sh)
+         * ۶. موتور همگام‌سازی چندکاناله (EMQX + HiveMQ + ntfy + Local)
          * ================================================================ */
+        function getConnectedBrokerNames() {
+            var names = [];
+            for (var i = 0; i < mqttClients.length; i++) {
+                if (mqttClients[i].connected) names.push(mqttClients[i].name);
+            }
+            if (ntfyOnlineOk) names.push('HTTPS');
+            return names;
+        }
+
+        function refreshConnectionStatusBanner() {
+            var connected = getConnectedBrokerNames();
+            if (isStudentLockedMode) {
+                var stPill = document.getElementById('student-conn-pill');
+                if (stPill) {
+                    if (connected.length > 0) {
+                        stPill.className = 'pill pill-emerald';
+                        stPill.textContent = '🟢 اتصال آنلاین به پنل معلم برقرار است (' + connected.join(' + ') + ')';
+                    } else {
+                        stPill.className = 'pill pill-amber';
+                        stPill.textContent = '🟡 در حال اتصال به سرور کلاس... (در صورت نیاز می‌توانید ثبت کنید)';
+                    }
+                }
+                return;
+            }
+
+            if (connected.length > 0) {
+                updateSyncStatusUI('ok', 'اتصال زنده آنلاین برقرار است (' + connected.join(' + ') + ') • پیام‌ها و حضورها آنی ثبت می‌شوند');
+            } else {
+                updateSyncStatusUI('warn', 'در حال تلاش برای اتصال به سرور آنلاین... (همگام‌سازی محلی و کپی پیام فعال است)');
+            }
+        }
+
         function updateSyncStatusUI(state, text) {
             var bar = document.getElementById('sync-status-bar');
             var textEl = document.getElementById('sync-status-text');
@@ -1701,38 +2093,146 @@
             }
         }
 
-        function publishEventToCloud(payload) {
-            if (!syncRoomId || typeof fetch === 'undefined') {
-                return Promise.resolve(false);
-            }
-            var url = NTFY_BASE + encodeURIComponent(syncRoomId);
+        function fetchWithTimeout(url, options, timeoutMs) {
+            if (typeof fetch === 'undefined') return Promise.reject(new Error('no fetch'));
             var controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-            var timeoutId = null;
+            var timer = null;
+            var opts = options || {};
             if (controller) {
-                timeoutId = setTimeout(function() {
+                opts.signal = controller.signal;
+                timer = setTimeout(function() {
                     try { controller.abort(); } catch (e) {}
-                }, 8000);
+                }, timeoutMs || 5000);
             }
+            return fetch(url, opts).then(function(res) {
+                if (timer) clearTimeout(timer);
+                return res;
+            }).catch(function(err) {
+                if (timer) clearTimeout(timer);
+                throw err;
+            });
+        }
 
-            return fetch(url, {
+        function publishToNtfy(payload) {
+            if (!syncRoomId) return Promise.resolve(false);
+            var url = NTFY_BASE + encodeURIComponent(syncRoomId);
+            return fetchWithTimeout(url, {
                 method: 'POST',
-                body: JSON.stringify(payload),
-                signal: controller ? controller.signal : undefined
-            }).then(function(res) {
-                if (timeoutId) clearTimeout(timeoutId);
-                return Boolean(res && res.ok);
+                body: JSON.stringify(payload)
+            }, 5500).then(function(res) {
+                var ok = Boolean(res && res.ok);
+                if (ok) {
+                    ntfyOnlineOk = true;
+                    refreshConnectionStatusBanner();
+                }
+                return ok;
             }).catch(function() {
-                if (timeoutId) clearTimeout(timeoutId);
                 return false;
             });
         }
 
-        // ارسال تنظیمات ساعت، نوبت و قفل نهایی به کانال آنلاین
+        // ارسال هم‌زمان روی همه کانال‌ها؛ به محض تایید اولین سرور آنلاین، موفق اعلام می‌شود
+        function publishEventToAllChannels(payload, retainOnMqtt) {
+            if (!payload.dayKey) payload.dayKey = getTodayDayKey();
+            var topic = getMqttTopicForEvent(payload);
+            var jsonBody = JSON.stringify(payload);
+            var shouldRetain = retainOnMqtt !== false;
+
+            var promises = [];
+            for (var i = 0; i < mqttClients.length; i++) {
+                promises.push(mqttClients[i].publish(topic, jsonBody, shouldRetain));
+            }
+            promises.push(publishToNtfy(payload));
+
+            return new Promise(function(resolve) {
+                var resolved = false;
+                var doneCount = 0;
+                if (promises.length === 0) {
+                    resolve(false);
+                    return;
+                }
+                for (var j = 0; j < promises.length; j++) {
+                    promises[j].then(function(ok) {
+                        doneCount++;
+                        if (ok && !resolved) {
+                            resolved = true;
+                            resolve(true);
+                        } else if (doneCount >= promises.length && !resolved) {
+                            resolved = true;
+                            resolve(false);
+                        }
+                    }).catch(function() {
+                        doneCount++;
+                        if (doneCount >= promises.length && !resolved) {
+                            resolved = true;
+                            resolve(false);
+                        }
+                    });
+                }
+            });
+        }
+
+        function clearAllRetainedEventsOnMqtt() {
+            var prefix = getMqttTopicPrefix();
+            for (var i = 0; i < mqttClients.length; i++) {
+                var cl = mqttClients[i];
+                if (!cl.connected) continue;
+                for (var s = 0; s < students.length; s++) {
+                    var sid = students[s].id;
+                    cl.publish(prefix + 'ev/chk/' + sid, '', true);
+                    cl.publish(prefix + 'ev/exc/' + sid, '', true);
+                    cl.publish(prefix + 'ev/tmk/' + sid, '', true);
+                    cl.publish(prefix + 'ev/dec/' + sid, '', true);
+                }
+                cl.publish(prefix + 'ev/blk', '', true);
+            }
+        }
+
+        function startMqttSync(onIncomingPayload) {
+            var prefix = getMqttTopicPrefix();
+            mqttClients = [];
+
+            for (var i = 0; i < MQTT_BROKERS.length; i++) {
+                (function(cfg) {
+                    var client = new MiniMqttClient(
+                        cfg.name,
+                        cfg.url,
+                        prefix,
+                        function(topic, msgStr) {
+                            if (!msgStr || !msgStr.trim()) return;
+                            try {
+                                var parsed = JSON.parse(msgStr);
+                                if (parsed && typeof parsed === 'object') {
+                                    onIncomingPayload(parsed, true);
+                                }
+                            } catch (e) {}
+                        },
+                        function() {
+                            refreshConnectionStatusBanner();
+                        }
+                    );
+                    mqttClients.push(client);
+                    client.connect();
+                })(MQTT_BROKERS[i]);
+            }
+
+            if (typeof BroadcastChannel !== 'undefined') {
+                try {
+                    broadcastChan = new BroadcastChannel('hz_bc_' + syncRoomId);
+                    broadcastChan.onmessage = function(ev) {
+                        if (ev && ev.data && typeof ev.data === 'object') {
+                            onIncomingPayload(ev.data, true);
+                        }
+                    };
+                } catch (e) {}
+            }
+        }
+
         function schedulePublishConfigToCloud() {
             if (isStudentLockedMode || !syncRoomId) return;
             if (configPublishTimer) clearTimeout(configPublishTimer);
             configPublishTimer = setTimeout(function() {
-                publishEventToCloud({
+                publishEventToAllChannels({
                     type: 'config',
                     cm: classMode,
                     ws: windowStart,
@@ -1740,12 +2240,28 @@
                     wl: windowLock,
                     aw: afterWindowAction,
                     title: sessionTitle,
+                    nonce: sessionNonce,
+                    dayKey: getTodayDayKey(),
                     ts: Date.now()
-                });
-            }, 800);
+                }, true);
+            }, 600);
         }
 
-        // اعمال رویدادهای دریافتی در پنل معلم (حضور مجازی یا دلیل غیبت حضوری)
+        // بررسی معتبر بودن تاریخ رویداد (پذیرش رویدادهای امروز حتی با اختلاف ساعت گوشی‌ها)
+        function isEventFromToday(evt) {
+            if (!evt) return false;
+            var todayKey = getTodayDayKey();
+            if (evt.dayKey) {
+                return evt.dayKey === todayKey;
+            }
+            if (evt.ts) {
+                var ageMs = Math.abs(Date.now() - Number(evt.ts));
+                return ageMs < 14 * 60 * 60 * 1000;
+            }
+            return true;
+        }
+
+        // اعمال رویدادهای دریافتی در پنل معلم
         function applyIncomingEventForTeacher(evt, showNotification) {
             if (!evt || !evt.studentId) return false;
             if (evt.type !== 'checkin' && evt.type !== 'excuse') return false;
@@ -1753,8 +2269,13 @@
             var evtId = String(evt.id || (evt.type + '_' + evt.studentId + '_' + (evt.ts || '')));
             if (processedEventIds[evtId]) return false;
 
-            // رویدادهای قبل از آخرین پاک‌سازی لیست یا روزهای قبل نادیده گرفته شوند
-            if (evt.ts && Number(evt.ts) < getEffectiveCutoffTs()) {
+            if (!isEventFromToday(evt)) {
+                processedEventIds[evtId] = true;
+                return false;
+            }
+
+            // اگر رویداد متعلق به جلسه پاک‌شده قبلی (nonce قدیمی) است نادیده بگیر
+            if (sessionNonce && evt.nonce && evt.nonce !== sessionNonce) {
                 processedEventIds[evtId] = true;
                 return false;
             }
@@ -1767,9 +2288,13 @@
             var fullName = studentObj.firstName + ' ' + studentObj.lastName;
 
             if (evt.type === 'excuse') {
-                // ثبت دلیل غیبت ارسالی برای تصمیم‌گیری معلم (موجه یا غیرموجه)
                 var cleanReason = String(evt.reason || '').trim();
                 if (!cleanReason) return false;
+
+                var existingEx = absenceExcuses[sid];
+                if (existingEx && existingEx.reason === cleanReason && existingEx.decision !== 'pending') {
+                    return false;
+                }
 
                 absenceExcuses[sid] = {
                     reason: cleanReason,
@@ -1777,7 +2302,7 @@
                     ts: Number(evt.ts) || Date.now(),
                     decision: 'pending'
                 };
-                submittedExcuseStudentIds[sid] = true;
+                submittedExcuseStudentIds[sid] = 'pending';
 
                 saveStateToStorage();
                 renderAll();
@@ -1790,7 +2315,6 @@
 
             // رویداد ثبت حضور آنلاین (مخصوص کلاس مجازی)
             var existing = attendanceMap[sid];
-            // جلوگیری از ثبت مجدد برای کسی که قبلاً حضورش ثبت شده است
             if (existing && (existing.status === 'present' || existing.status === 'late')) {
                 checkedInStudentIds[sid] = true;
                 saveStateToStorage();
@@ -1804,10 +2328,10 @@
                 var evtDate = new Date(Number(evt.ts));
                 var evtMins = evtDate.getHours() * 60 + evtDate.getMinutes();
                 var endMins = parseTimeToMinutes(windowEnd);
-                if (evtMins > endMins) {
+                if (evtMins > endMins && (evtMins - endMins) <= 360) {
                     resolvedStatus = 'late';
                     resolvedNote = formatLateDurationFa(evtMins - endMins);
-                } else {
+                } else if (evtMins <= endMins && evt.status !== 'late') {
                     resolvedStatus = 'present';
                     resolvedNote = '';
                 }
@@ -1833,50 +2357,32 @@
             return true;
         }
 
-        function handleNtfyLineForTeacher(lineText, showNotification) {
-            if (!lineText || !lineText.trim()) return 0;
-            try {
-                var envelope = JSON.parse(lineText);
-                if (envelope.event !== 'message' || !envelope.message) return 0;
-                var payload = JSON.parse(envelope.message);
-                if (!payload || typeof payload !== 'object') return 0;
-
-                if (payload.type === 'checkin' || payload.type === 'excuse') {
-                    if (!payload.id && envelope.id) payload.id = envelope.id;
-                    return applyIncomingEventForTeacher(payload, showNotification) ? 1 : 0;
-                }
-            } catch (e) {}
-            return 0;
-        }
-
-        function pollCloudSync(showNotification, isManual) {
-            if (isStudentLockedMode || !syncRoomId || typeof fetch === 'undefined') {
-                return Promise.resolve(0);
-            }
-            var url = NTFY_BASE + encodeURIComponent(syncRoomId) + '/json?poll=1&since=16h';
-            return fetch(url).then(function(res) {
+        function pollNtfyForTeacher(showNotification) {
+            if (isStudentLockedMode || !syncRoomId) return Promise.resolve(0);
+            var url = NTFY_BASE + encodeURIComponent(syncRoomId) + '/json?poll=1&since=12h';
+            return fetchWithTimeout(url, {}, 5000).then(function(res) {
                 if (!res.ok) throw new Error('HTTP ' + res.status);
+                ntfyOnlineOk = true;
+                refreshConnectionStatusBanner();
                 return res.text();
             }).then(function(text) {
                 var lines = text.split(/\r?\n/);
                 var newCount = 0;
                 for (var i = 0; i < lines.length; i++) {
-                    newCount += handleNtfyLineForTeacher(lines[i], showNotification);
-                }
-                updateSyncStatusUI('ok', 'دریافت آنلاین و خودکار حضور و دلایل غیبت فعال است');
-                if (isManual) {
-                    if (newCount > 0) {
-                        showToast(toPersianDigits(newCount) + ' مورد جدید دریافت و ثبت شد!', 'success');
-                    } else {
-                        showToast('لیست به‌روز است؛ مورد جدیدی ثبت نشده بود.', 'info');
-                    }
+                    if (!lines[i].trim()) continue;
+                    try {
+                        var env = JSON.parse(lines[i]);
+                        if (env.event === 'message' && env.message) {
+                            var payload = JSON.parse(env.message);
+                            if (payload && (payload.type === 'checkin' || payload.type === 'excuse')) {
+                                if (!payload.id && env.id) payload.id = env.id;
+                                if (applyIncomingEventForTeacher(payload, showNotification)) newCount++;
+                            }
+                        }
+                    } catch (e) {}
                 }
                 return newCount;
             }).catch(function() {
-                updateSyncStatusUI('warn', 'اتصال آنلاین برقرار نشد (همگام‌سازی روی همین دستگاه و کپی پیام فعال است)');
-                if (isManual) {
-                    showToast('اتصال اینترنتی برای همگام‌سازی زنده برقرار نشد.', 'warning');
-                }
                 return 0;
             });
         }
@@ -1887,8 +2393,26 @@
                 btn.disabled = true;
                 btn.textContent = 'در حال دریافت...';
             }
+
+            // بازنشانی و دریافت مجدد از همه سرورهای MQTT + ntfy + حافظه محلی
+            for (var i = 0; i < mqttClients.length; i++) {
+                if (mqttClients[i].connected) {
+                    mqttClients[i].subscribeWildcard();
+                } else {
+                    mqttClients[i].connect();
+                }
+            }
+
             var localAdded = consumeLocalQueueForTeacher(true);
-            pollCloudSync(true, localAdded === 0).finally(function() {
+            pollNtfyForTeacher(true).then(function(ntfyAdded) {
+                var totalAdded = localAdded + ntfyAdded;
+                if (totalAdded > 0) {
+                    showToast(toPersianDigits(totalAdded) + ' مورد جدید دریافت و ثبت شد!', 'success');
+                } else {
+                    refreshConnectionStatusBanner();
+                    showToast('بررسی انجام شد؛ لیست به‌روز است.', 'info');
+                }
+            }).finally(function() {
                 if (btn) {
                     btn.disabled = false;
                     btn.textContent = '↻ دریافت پیام‌ها و حضورهای جدید';
@@ -1907,174 +2431,150 @@
                 }
             });
 
-            pollCloudSync(false, false);
+            startMqttSync(function(payload, notify) {
+                if (payload.type === 'checkin' || payload.type === 'excuse') {
+                    applyIncomingEventForTeacher(payload, notify);
+                }
+            });
 
-            if (typeof EventSource !== 'undefined') {
-                try {
-                    if (sseConnection) sseConnection.close();
-                    sseConnection = new EventSource(NTFY_BASE + encodeURIComponent(syncRoomId) + '/sse?since=16h');
-                    sseConnection.onopen = function() {
-                        updateSyncStatusUI('ok', 'اتصال زنده فعال است • حضور و دلایل غیبت آنی ثبت می‌شود');
-                    };
-                    sseConnection.onmessage = function(event) {
-                        if (event && event.data) {
-                            handleNtfyLineForTeacher(event.data, true);
-                        }
-                    };
-                    sseConnection.onerror = function() {};
-                } catch (e) {}
-            }
+            pollNtfyForTeacher(false);
 
             setInterval(function() {
                 consumeLocalQueueForTeacher(true);
-                pollCloudSync(true, false);
-            }, 10000);
+                pollNtfyForTeacher(true);
+            }, 15000);
         }
 
         /* ================================================================
-         * ۵-ب. همگام‌سازی صفحه دانش‌آموز (تشخیص ثبت‌شدگان قبلی + آخرین ساعت)
+         * ۶-ب. همگام‌سازی زنده در صفحه دانش‌آموز (تشخیص ثبت‌شدگان + آخرین ساعت)
          * ================================================================ */
-        function rebuildKnownSetsFromEvents(eventsList) {
-            var startToday = getStartOfTodayTs();
-            var latestReset = startToday;
-            var latestCfg = null;
+        function applyLiveEventOnStudent(ev) {
+            if (!ev || typeof ev !== 'object') return;
+            if (!isEventFromToday(ev)) return;
 
-            for (var i = 0; i < eventsList.length; i++) {
-                var ev = eventsList[i];
-                if (!ev || typeof ev !== 'object') continue;
-                var ts = Number(ev.ts) || 0;
-                if (ev.type === 'reset' && ts > latestReset) {
-                    latestReset = ts;
+            if (ev.type === 'reset') {
+                if (ev.nonce && ev.nonce !== sessionNonce) {
+                    sessionNonce = ev.nonce;
+                    checkedInStudentIds = {};
+                    submittedExcuseStudentIds = {};
                 }
-                if (ev.type === 'config' && (!latestCfg || ts >= (Number(latestCfg.ts) || 0))) {
-                    latestCfg = ev;
-                }
+                return;
             }
 
-            var newChecked = {};
-            var newExcuses = {};
-
-            // اگر روی همین دستگاه در حافظه معلم ثبت شده باشد نیز لحاظ کن
-            var savedTeacher = loadStateFromStorage();
-            if (savedTeacher && savedTeacher.lastResetAt && Number(savedTeacher.lastResetAt) > latestReset) {
-                latestReset = Number(savedTeacher.lastResetAt);
+            if (ev.type === 'config') {
+                var cfgTs = Number(ev.ts) || 0;
+                if (cfgTs > urlConfigTs) {
+                    if (ev.cm === 'virtual' || ev.cm === 'inperson') classMode = ev.cm;
+                    if (ev.ws) windowStart = ev.ws;
+                    if (ev.we) windowEnd = ev.we;
+                    if (ev.wl) windowLock = ev.wl;
+                    if (ev.aw === 'late' || ev.aw === 'block') afterWindowAction = ev.aw;
+                    if (ev.nonce) sessionNonce = ev.nonce;
+                    if (ev.title) {
+                        sessionTitle = ev.title;
+                        var tEl = document.getElementById('student-view-session-title');
+                        if (tEl) tEl.textContent = sessionTitle;
+                    }
+                    urlConfigTs = cfgTs;
+                    updateStudentModeAppearance();
+                    updateLiveTimeUI();
+                }
+                return;
             }
-            if (savedTeacher && savedTeacher.attendanceMap) {
-                for (var sk in savedTeacher.attendanceMap) {
-                    if (Object.prototype.hasOwnProperty.call(savedTeacher.attendanceMap, sk)) {
-                        var rec = savedTeacher.attendanceMap[sk];
-                        if (rec && (rec.status === 'present' || rec.status === 'late')) {
-                            newChecked[Number(sk)] = true;
-                        }
+
+            if (sessionNonce && ev.nonce && ev.nonce !== sessionNonce) return;
+
+            if (ev.type === 'bulk_mark') {
+                if (ev.status === 'present' || ev.status === 'late') {
+                    for (var b = 0; b < students.length; b++) {
+                        checkedInStudentIds[students[b].id] = true;
                     }
                 }
-            }
-            if (savedTeacher && savedTeacher.absenceExcuses) {
-                for (var ek in savedTeacher.absenceExcuses) {
-                    if (Object.prototype.hasOwnProperty.call(savedTeacher.absenceExcuses, ek)) {
-                        var ex = savedTeacher.absenceExcuses[ek];
-                        if (ex && (!ex.ts || Number(ex.ts) >= latestReset)) {
-                            newExcuses[Number(ek)] = ex.decision || 'pending';
-                        }
-                    }
-                }
+                return;
             }
 
-            for (var j = 0; j < eventsList.length; j++) {
-                var e2 = eventsList[j];
-                if (!e2 || typeof e2 !== 'object') continue;
-                var ts2 = Number(e2.ts) || 0;
-                if (ts2 < latestReset - 10000) continue;
+            var sid = Number(ev.studentId);
+            if (!sid) return;
 
-                if (e2.type === 'bulk_mark') {
-                    if (e2.status === 'present' || e2.status === 'late') {
-                        for (var b = 0; b < students.length; b++) {
-                            newChecked[students[b].id] = true;
-                        }
-                    }
-                    continue;
+            if (ev.type === 'checkin') {
+                checkedInStudentIds[sid] = true;
+            } else if (ev.type === 'teacher_mark') {
+                if (ev.status === 'present' || ev.status === 'late') {
+                    checkedInStudentIds[sid] = true;
+                } else if (ev.status === 'absent' || ev.status === 'excused') {
+                    delete checkedInStudentIds[sid];
                 }
-
-                var sid = Number(e2.studentId);
-                if (!sid) continue;
-
-                if (e2.type === 'checkin') {
-                    newChecked[sid] = true;
-                } else if (e2.type === 'teacher_mark') {
-                    if (e2.status === 'present' || e2.status === 'late') {
-                        newChecked[sid] = true;
-                    } else if (e2.status === 'absent' || e2.status === 'excused') {
-                        delete newChecked[sid];
-                    }
-                } else if (e2.type === 'excuse') {
-                    if (!newExcuses[sid]) newExcuses[sid] = 'pending';
-                } else if (e2.type === 'excuse_decision') {
-                    newExcuses[sid] = e2.decision === 'excused' ? 'excused' : 'absent';
-                }
+            } else if (ev.type === 'excuse') {
+                if (!submittedExcuseStudentIds[sid]) submittedExcuseStudentIds[sid] = 'pending';
+            } else if (ev.type === 'excuse_decision') {
+                submittedExcuseStudentIds[sid] = ev.decision === 'excused' ? 'excused' : 'absent';
             }
-
-            checkedInStudentIds = newChecked;
-            submittedExcuseStudentIds = newExcuses;
-
-            // اگر معلم پس از ساخت لینک، تنظیمات ساعت یا حالت کلاس را تغییر داده باشد، خودکار اعمال شود
-            if (latestCfg && (Number(latestCfg.ts) || 0) > urlConfigTs) {
-                if (latestCfg.cm === 'virtual' || latestCfg.cm === 'inperson') classMode = latestCfg.cm;
-                if (latestCfg.ws) windowStart = latestCfg.ws;
-                if (latestCfg.we) windowEnd = latestCfg.we;
-                if (latestCfg.wl) windowLock = latestCfg.wl;
-                if (latestCfg.aw === 'late' || latestCfg.aw === 'block') afterWindowAction = latestCfg.aw;
-                if (latestCfg.title) {
-                    sessionTitle = latestCfg.title;
-                    var tEl = document.getElementById('student-view-session-title');
-                    if (tEl) tEl.textContent = sessionTitle;
-                }
-                urlConfigTs = Number(latestCfg.ts) || urlConfigTs;
-            }
-
-            updateStudentModeAppearance();
-            updateLiveTimeUI();
         }
 
-        function syncStudentKnownState() {
-            var combined = [];
+        function syncStudentFromLocalAndNtfy() {
+            // خواندن حافظه محلی (اگر روی همین گوشی تست می‌شود)
             try {
+                var savedTeacher = loadStateFromStorage();
+                if (savedTeacher && savedTeacher.attendanceMap) {
+                    for (var sk in savedTeacher.attendanceMap) {
+                        if (Object.prototype.hasOwnProperty.call(savedTeacher.attendanceMap, sk)) {
+                            var rec = savedTeacher.attendanceMap[sk];
+                            if (rec && (rec.status === 'present' || rec.status === 'late')) {
+                                checkedInStudentIds[Number(sk)] = true;
+                            }
+                        }
+                    }
+                }
+                if (savedTeacher && savedTeacher.absenceExcuses) {
+                    for (var ek in savedTeacher.absenceExcuses) {
+                        if (Object.prototype.hasOwnProperty.call(savedTeacher.absenceExcuses, ek)) {
+                            var ex = savedTeacher.absenceExcuses[ek];
+                            if (ex) submittedExcuseStudentIds[Number(ek)] = ex.decision || 'pending';
+                        }
+                    }
+                }
                 var raw = window.localStorage.getItem(LOCAL_EVENTS_KEY);
                 if (raw) {
-                    var parsed = JSON.parse(raw);
-                    if (Array.isArray(parsed)) combined = combined.concat(parsed);
+                    var list = JSON.parse(raw);
+                    if (Array.isArray(list)) {
+                        for (var i = 0; i < list.length; i++) applyLiveEventOnStudent(list[i]);
+                    }
                 }
             } catch (e) {}
 
-            if (!syncRoomId || typeof fetch === 'undefined') {
-                rebuildKnownSetsFromEvents(combined);
-                return Promise.resolve();
-            }
-
-            var url = NTFY_BASE + encodeURIComponent(syncRoomId) + '/json?poll=1&since=16h';
-            return fetch(url).then(function(res) {
-                return res.ok ? res.text() : '';
+            // استعلام سریع ntfy با تایم‌اوت کوتاه ۳.۵ ثانیه‌ای (هرگز قفل نمی‌کند)
+            if (!syncRoomId) return Promise.resolve();
+            var url = NTFY_BASE + encodeURIComponent(syncRoomId) + '/json?poll=1&since=12h';
+            return fetchWithTimeout(url, {}, 3500).then(function(res) {
+                if (!res.ok) return '';
+                ntfyOnlineOk = true;
+                refreshConnectionStatusBanner();
+                return res.text();
             }).then(function(text) {
-                if (text) {
-                    var lines = text.split(/\r?\n/);
-                    for (var i = 0; i < lines.length; i++) {
-                        if (!lines[i].trim()) continue;
-                        try {
-                            var env = JSON.parse(lines[i]);
-                            if (env.event === 'message' && env.message) {
-                                var p = JSON.parse(env.message);
-                                if (p && typeof p === 'object') combined.push(p);
-                            }
-                        } catch (e) {}
-                    }
+                if (!text) return;
+                var lines = text.split(/\r?\n/);
+                for (var i = 0; i < lines.length; i++) {
+                    if (!lines[i].trim()) continue;
+                    try {
+                        var env = JSON.parse(lines[i]);
+                        if (env.event === 'message' && env.message) {
+                            var p = JSON.parse(env.message);
+                            applyLiveEventOnStudent(p);
+                        }
+                    } catch (e) {}
                 }
-                rebuildKnownSetsFromEvents(combined);
-            }).catch(function() {
-                rebuildKnownSetsFromEvents(combined);
+            }).catch(function() {});
+        }
+
+        function startStudentLiveSync() {
+            startMqttSync(function(payload) {
+                applyLiveEventOnStudent(payload);
             });
+            syncStudentFromLocalAndNtfy();
         }
 
         /* ================================================================
-         * ۶. توابع کمکی فارسی، تاریخ شمسی و اعلان‌ها
+         * ۷. توابع کمکی فارسی، تاریخ شمسی و اعلان‌ها
          * ================================================================ */
         function toPersianDigits(str) {
             var digits = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
@@ -2157,6 +2657,18 @@
         }
 
         function copyTextToClipboard(text, successMsg) {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(function() {
+                    showToast(successMsg || 'در حافظه کپی شد!', 'success');
+                }).catch(function() {
+                    fallbackCopy(text, successMsg);
+                });
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, successMsg) {
             var textarea = document.createElement('textarea');
             textarea.value = text;
             textarea.style.position = 'fixed';
@@ -2166,11 +2678,7 @@
             textarea.select();
             try {
                 var ok = document.execCommand('copy');
-                if (ok) {
-                    showToast(successMsg || 'در حافظه کپی شد!', 'success');
-                } else {
-                    showToast('متن را انتخاب و کپی کنید.', 'warning');
-                }
+                showToast(ok ? (successMsg || 'در حافظه کپی شد!') : 'متن را انتخاب و کپی کنید.', ok ? 'success' : 'warning');
             } catch (e) {
                 showToast('متن را انتخاب و کپی کنید.', 'warning');
             }
@@ -2178,23 +2686,22 @@
         }
 
         /* ================================================================
-         * ۷. مدیریت حالت کلاس (حضوری/مجازی)، ساعت قفل خودکار و ساعت زنده
+         * ۸. مدیریت حالت کلاس (حضوری/مجازی)، ساعت قفل خودکار و ساعت زنده
          * ================================================================ */
         function parseTimeToMinutes(timeStr) {
             var parts = toEnglishDigits(timeStr || '00:00').split(':');
             return (Number(parts[0]) || 0) * 60 + (Number(parts[1]) || 0);
         }
 
-        function getDefaultLockForWindow(mode, startStr, endStr) {
+        function getDefaultLockForWindow(mode, startStr) {
             if (mode === 'virtual') {
                 if (startStr === '15:00') return '17:00';
                 if (startStr === '10:00') return '12:00';
                 return '17:00';
-            } else {
-                if (startStr === '08:00') return '12:45';
-                if (startStr === '13:00') return '17:30';
-                return '12:45';
             }
+            if (startStr === '08:00') return '12:45';
+            if (startStr === '13:00') return '17:30';
+            return '12:45';
         }
 
         function getWindowState() {
@@ -2202,39 +2709,19 @@
             var nowMins = now.getHours() * 60 + now.getMinutes();
             var startMins = parseTimeToMinutes(windowStart);
             var endMins = parseTimeToMinutes(windowEnd);
-            var lockMins = parseTimeToMinutes(windowLock || getDefaultLockForWindow(classMode, windowStart, windowEnd));
+            var lockMins = parseTimeToMinutes(windowLock || getDefaultLockForWindow(classMode, windowStart));
             if (lockMins < endMins) lockMins = endMins;
 
             if (nowMins < startMins) {
-                return {
-                    phase: 'before',
-                    diffMinutes: startMins - nowMins,
-                    lateMinutes: 0,
-                    remainingToLock: lockMins - nowMins
-                };
+                return { phase: 'before', diffMinutes: startMins - nowMins, lateMinutes: 0, remainingToLock: lockMins - nowMins };
             }
             if (nowMins <= endMins) {
-                return {
-                    phase: 'active',
-                    remainingMinutes: endMins - nowMins,
-                    lateMinutes: 0,
-                    remainingToLock: lockMins - nowMins
-                };
+                return { phase: 'active', remainingMinutes: endMins - nowMins, lateMinutes: 0, remainingToLock: lockMins - nowMins };
             }
             if (nowMins < lockMins) {
-                return {
-                    phase: 'late',
-                    diffMinutes: nowMins - endMins,
-                    lateMinutes: nowMins - endMins,
-                    remainingToLock: lockMins - nowMins
-                };
+                return { phase: 'late', diffMinutes: nowMins - endMins, lateMinutes: nowMins - endMins, remainingToLock: lockMins - nowMins };
             }
-            return {
-                phase: 'locked',
-                diffMinutes: nowMins - lockMins,
-                lateMinutes: nowMins - endMins,
-                remainingToLock: 0
-            };
+            return { phase: 'locked', diffMinutes: nowMins - lockMins, lateMinutes: nowMins - endMins, remainingToLock: 0 };
         }
 
         function getClassModeLabel() {
@@ -2243,6 +2730,15 @@
 
         function getShiftLabel() {
             return 'بازه ' + toPersianDigits(windowStart) + ' تا ' + toPersianDigits(windowEnd) + ' (قفل ' + toPersianDigits(windowLock) + ')';
+        }
+
+        function formatLateDurationFa(mins) {
+            var m = Math.max(1, Number(mins) || 0);
+            if (m < 60) return 'تاخیر ' + toPersianDigits(m) + ' دقیقه‌ای';
+            var h = Math.floor(m / 60);
+            var rem = m % 60;
+            if (rem === 0) return 'تاخیر ' + toPersianDigits(h) + ' ساعته';
+            return 'تاخیر ' + toPersianDigits(h) + ' ساعت و ' + toPersianDigits(rem) + ' دقیقه‌ای';
         }
 
         function syncShiftButtonsUI() {
@@ -2264,6 +2760,7 @@
             var rcSec = document.getElementById('rollcall-section');
             var viSec = document.getElementById('virtual-mode-section');
             var afterWinBox = document.getElementById('after-window-settings-box');
+            var tabLinkBtn = document.getElementById('tab-btn-link');
 
             if (inBtn && viBtn && rcSec) {
                 if (classMode === 'inperson') {
@@ -2272,12 +2769,14 @@
                     rcSec.classList.remove('hidden');
                     if (viSec) viSec.classList.add('hidden');
                     if (afterWinBox) afterWinBox.classList.add('hidden');
+                    if (tabLinkBtn) tabLinkBtn.textContent = '🔗 لینک اعلام غیبت (حضوری)';
                 } else {
                     viBtn.className = 'seg-btn active';
                     inBtn.className = 'seg-btn';
                     rcSec.classList.add('hidden');
                     if (viSec) viSec.classList.remove('hidden');
                     if (afterWinBox) afterWinBox.classList.remove('hidden');
+                    if (tabLinkBtn) tabLinkBtn.textContent = '🔗 لینک حضور دانش‌آموز (مجازی)';
                 }
             }
 
@@ -2293,12 +2792,18 @@
                 updateLiveTimeUI();
                 saveStateToStorage();
                 schedulePublishConfigToCloud();
-                if (!isStudentLockedMode) updateShareLink();
+                if (!isStudentLockedMode) {
+                    updateShareLink();
+                    renderTeacherExcuses();
+                }
                 return;
             }
 
             var preset = activeShiftPreset === 2 ? 2 : 1;
             applyShiftPreset(preset);
+            if (!isStudentLockedMode) {
+                renderTeacherExcuses();
+            }
         }
 
         function applyShiftPreset(presetNum) {
@@ -2333,7 +2838,7 @@
             activeShiftPreset = 0;
             windowStart = document.getElementById('window-start-input').value || '08:00';
             windowEnd = document.getElementById('window-end-input').value || '08:05';
-            windowLock = document.getElementById('window-lock-input').value || getDefaultLockForWindow(classMode, windowStart, windowEnd);
+            windowLock = document.getElementById('window-lock-input').value || getDefaultLockForWindow(classMode, windowStart);
             syncShiftButtonsUI();
             updateStudentModeAppearance();
             updateLiveTimeUI();
@@ -2347,19 +2852,6 @@
             saveStateToStorage();
             schedulePublishConfigToCloud();
             updateShareLink();
-        }
-
-        function formatLateDurationFa(mins) {
-            var m = Math.max(1, Number(mins) || 0);
-            if (m < 60) {
-                return 'تاخیر ' + toPersianDigits(m) + ' دقیقه‌ای';
-            }
-            var h = Math.floor(m / 60);
-            var rem = m % 60;
-            if (rem === 0) {
-                return 'تاخیر ' + toPersianDigits(h) + ' ساعته';
-            }
-            return 'تاخیر ' + toPersianDigits(h) + ' ساعت و ' + toPersianDigits(rem) + ' دقیقه‌ای';
         }
 
         function toggleAutoDetectLate() {
@@ -2452,11 +2944,8 @@
 
             var isAfterOnTime = (st.phase === 'late' || st.phase === 'locked');
             if (autoLateBadge) {
-                if (autoDetectLate && isAfterOnTime) {
-                    autoLateBadge.classList.remove('hidden');
-                } else {
-                    autoLateBadge.classList.add('hidden');
-                }
+                if (autoDetectLate && isAfterOnTime) autoLateBadge.classList.remove('hidden');
+                else autoLateBadge.classList.add('hidden');
             }
 
             if (virtualAutoStatus) {
@@ -2479,7 +2968,6 @@
                     : '✓ حاضر';
             }
 
-            // تعیین وضعیت قفل بودن فرم دانش‌آموز
             var isStudentFormLocked = false;
             var lockTitleText = '';
             var lockDescText = '';
@@ -2517,13 +3005,11 @@
                 }
 
                 if (classMode === 'inperson') {
-                    // در حالت حضوری تا ساعت قفل (۱۲:۴۵ یا ۱۷:۳۰) اعلام دلیل غیبت باز است
                     if (studentBanner) {
                         studentBanner.className = 'pill pill-sky';
                         studentBanner.textContent = 'فرم اعلام دلیل غیبت غایبین تا ساعت ' + toPersianDigits(windowLock) + ' باز است (' + toPersianDigits(st.remainingToLock) + ' دقیقه تا قفل شدن).';
                     }
                 } else {
-                    // حالت مجازی در بازه تاخیر
                     if (afterWindowAction === 'block') {
                         if (studentBanner) {
                             studentBanner.className = 'pill pill-rose';
@@ -2540,7 +3026,6 @@
                     }
                 }
             } else {
-                // phase === 'locked' (پس از ۱۷:۰۰، ۱۲:۰۰، ۱۲:۴۵ یا ۱۷:۳۰) -> قفل کامل تا کلاس فردا!
                 if (pill && textEl) {
                     pill.className = 'pill pill-rose';
                     textEl.textContent = '🔒 قفل شده (از ساعت ' + toPersianDigits(windowLock) + ' تا ' + toPersianDigits(windowStart) + ' فردا)';
@@ -2576,7 +3061,7 @@
         }
 
         /* ================================================================
-         * ۸. مدیریت وضعیت حضور و غیاب، تصمیم‌گیری درباره دلایل غیبت و خواندن سریع
+         * ۹. مدیریت وضعیت حضور و غیاب، بررسی دلایل غیبت و خواندن سریع
          * ================================================================ */
         function getStudentById(studentId) {
             for (var i = 0; i < students.length; i++) {
@@ -2608,7 +3093,6 @@
             }
 
             var time = (finalStatus === 'present' || finalStatus === 'late') ? getCurrentTimeFa() : '';
-
             if (finalStatus === 'late' && !finalNote && isAfterOnTime && st.lateMinutes > 0) {
                 finalNote = formatLateDurationFa(st.lateMinutes);
             }
@@ -2626,16 +3110,17 @@
                 delete checkedInStudentIds[studentId];
             }
 
-            // اطلاع‌رسانی به کانال آنلاین تا صفحه دانش‌آموزان بداند چه کسانی توسط معلم حاضر شده‌اند
             if (!isStudentLockedMode) {
                 var markEvt = {
                     type: 'teacher_mark',
                     studentId: studentId,
                     status: finalStatus,
+                    nonce: sessionNonce,
+                    dayKey: getTodayDayKey(),
                     ts: Date.now()
                 };
                 pushLocalEvent(markEvt);
-                publishEventToCloud(markEvt);
+                publishEventToAllChannels(markEvt, true);
             }
 
             saveStateToStorage();
@@ -2663,10 +3148,12 @@
                 type: 'excuse_decision',
                 studentId: studentId,
                 decision: decision,
+                nonce: sessionNonce,
+                dayKey: getTodayDayKey(),
                 ts: Date.now()
             };
             pushLocalEvent(decEvt);
-            publishEventToCloud(decEvt);
+            publishEventToAllChannels(decEvt, true);
 
             var label = decision === 'excused' ? 'غایب موجه' : 'غایب غیرموجه';
             showToast(stu.firstName + ' ' + stu.lastName + ' به عنوان «' + label + '» ثبت شد.', decision === 'excused' ? 'success' : 'warning');
@@ -2679,9 +3166,9 @@
                 attendanceMap[sid] = { status: status, time: time, method: 'گروهی', note: '' };
                 if (status === 'present') checkedInStudentIds[sid] = true;
             }
-            var bulkEvt = { type: 'bulk_mark', status: status, ts: Date.now() };
+            var bulkEvt = { type: 'bulk_mark', status: status, nonce: sessionNonce, dayKey: getTodayDayKey(), ts: Date.now() };
             pushLocalEvent(bulkEvt);
-            publishEventToCloud(bulkEvt);
+            publishEventToAllChannels(bulkEvt, true);
             saveStateToStorage();
             renderAll();
             showToast('همه دانش‌آموزان حاضر ثبت شدند.', 'success');
@@ -2715,11 +3202,14 @@
             submittedExcuseStudentIds = {};
             rollCallIndex = 0;
             lastResetAt = Date.now();
+            sessionNonce = 's' + lastResetAt;
             try { window.localStorage.removeItem(LOCAL_EVENTS_KEY); } catch (e) {}
 
-            var resetEvt = { type: 'reset', ts: lastResetAt };
+            clearAllRetainedEventsOnMqtt();
+            var resetEvt = { type: 'reset', nonce: sessionNonce, dayKey: getTodayDayKey(), ts: lastResetAt };
             pushLocalEvent(resetEvt);
-            publishEventToCloud(resetEvt);
+            publishEventToAllChannels(resetEvt, true);
+            schedulePublishConfigToCloud();
 
             saveStateToStorage();
             renderAll();
@@ -2773,7 +3263,7 @@
         }
 
         /* ================================================================
-         * ۹. رندر آمار، بخش دلایل غیبت، خلاصه غایبین و جدول اصلی
+         * ۱۰. رندر آمار، بخش دلایل غیبت، خلاصه غایبین و جدول اصلی
          * ================================================================ */
         function renderAll() {
             if (isStudentLockedMode) return;
@@ -2823,7 +3313,6 @@
                 return;
             }
 
-            // موارد در انتظار بررسی بالاتر نمایش داده شوند
             items.sort(function(a, b) {
                 var pa = a.excuse.decision === 'pending' ? 0 : 1;
                 var pb = b.excuse.decision === 'pending' ? 0 : 1;
@@ -2892,9 +3381,7 @@
         }
 
         function renderAbsentSummary() {
-            var unexcused = [];
-            var excused = [];
-            var late = [];
+            var unexcused = [], excused = [], late = [];
 
             for (var i = 0; i < students.length; i++) {
                 var s = students[i];
@@ -3009,7 +3496,7 @@
         }
 
         /* ================================================================
-         * ۱۰. کپی گزارش‌ها و خروجی اکسل
+         * ۱۱. کپی گزارش‌ها و خروجی اکسل
          * ================================================================ */
         function copyAbsentReport() {
             var unexcused = [], excused = [], late = [];
@@ -3121,7 +3608,7 @@
         }
 
         /* ================================================================
-         * ۱۱. جابجایی تب‌ها و قفل کامل لینک دانش‌آموز
+         * ۱۲. جابجایی تب‌ها و قفل کامل لینک دانش‌آموز
          * ================================================================ */
         function lockToStudentOnlyView() {
             isStudentLockedMode = true;
@@ -3157,7 +3644,7 @@
                 btnS.className = 'switch-btn active-student';
                 btnT.className = 'switch-btn';
                 document.getElementById('student-view-session-title').textContent = sessionTitle || 'جلسه امروز';
-                syncStudentKnownState();
+                syncStudentFromLocalAndNtfy();
                 updateStudentModeAppearance();
                 updateLiveTimeUI();
             } else {
@@ -3191,7 +3678,7 @@
         }
 
         /* ================================================================
-         * ۱۲. ساخت لینک دانش‌آموز همراه با ساعت قفل نهایی و کد کانال زنده
+         * ۱۳. ساخت لینک دانش‌آموز همراه با ساعت قفل نهایی و کد کانال زنده
          * ================================================================ */
         function updateShareLink() {
             var radio = document.querySelector('input[name="after-window-action"]:checked');
@@ -3233,22 +3720,37 @@
                 'aw=' + encodeURIComponent(afterWindowAction),
                 'ct=' + encodeURIComponent(String(Date.now()))
             ];
+            if (sessionNonce) queryParts.push('sn=' + encodeURIComponent(sessionNonce));
             if (title) queryParts.push('title=' + encodeURIComponent(title));
 
             var fullUrl = baseUrl + '?' + queryParts.join('&') + '#student';
             var urlInput = document.getElementById('student-share-url');
             if (urlInput) urlInput.value = fullUrl;
+            var inlineExcuseUrl = document.getElementById('inperson-excuse-url');
+            if (inlineExcuseUrl) inlineExcuseUrl.value = fullUrl;
 
             var roomBadge = document.getElementById('sync-room-badge');
             if (roomBadge) roomBadge.textContent = syncRoomId;
 
+            var modeBannerEl = document.getElementById('link-mode-banner');
+            var urlLabelEl = document.getElementById('student-share-url-label');
             var linkTitleEl = document.getElementById('link-tab-title');
             var linkSubEl = document.getElementById('link-tab-subtitle');
             if (linkTitleEl && linkSubEl) {
                 if (classMode === 'inperson') {
+                    if (modeBannerEl) {
+                        modeBannerEl.className = 'notice-box notice-sky';
+                        modeBannerEl.textContent = '📌 حالت فعال: کلاس حضوری — این لینک فقط برای ارسال علت غیبت دانش‌آموزان غایب است و امکان ثبت حضور ندارد.';
+                    }
+                    if (urlLabelEl) urlLabelEl.textContent = 'لینک مستقیم اعلام علت غیبت (کلاس حضوری):';
                     linkTitleEl.textContent = 'لینک اختصاصی اعلام علت غیبت دانش‌آموزان (کلاس حضوری)';
                     linkSubEl.innerHTML = 'در حالت <strong>کلاس حضوری</strong>، دانش‌آموز به هیچ وجه نمی‌تواند از این لینک حضور بزند؛ فقط دانش‌آموزان <strong>غایب</strong> می‌توانند علت غیبت خود را بنویسند تا در پنل شما نمایش داده شود و شما <strong>موجه</strong> یا <strong>غیرموجه</strong> بودن آن را تعیین کنید. بازه فعال: <strong id="link-desc-window" style="color:#0f172a;">' + toPersianDigits(windowStart) + ' تا ' + toPersianDigits(windowLock) + '</strong>.';
                 } else {
+                    if (modeBannerEl) {
+                        modeBannerEl.className = 'notice-box notice-emerald';
+                        modeBannerEl.textContent = '📌 حالت فعال: کلاس غیرحضوری (مجازی) — دانش‌آموزان از این لینک حضور خود را ثبت می‌کنند.';
+                    }
+                    if (urlLabelEl) urlLabelEl.textContent = 'لینک مستقیم ثبت حضور دانش‌آموزان (کلاس مجازی):';
                     linkTitleEl.textContent = 'لینک اختصاصی ثبت حضور آنلاین دانش‌آموزان (کلاس مجازی)';
                     linkSubEl.innerHTML = 'دانش‌آموز هیچ دسترسی به پنل معلم ندارد و فقط حضور خودش را ثبت می‌کند. بازه زمانی (<strong id="link-desc-window" style="color:#0f172a;">' + toPersianDigits(windowStart) + ' تا ' + toPersianDigits(windowEnd) + ' • قفل ' + toPersianDigits(windowLock) + '</strong>) در لینک اعمال شده و پس از ساعت قفل تا کلاس فردا بسته می‌شود.';
                 }
@@ -3268,6 +3770,13 @@
             updateLiveTimeUI();
         }
 
+        function openStudentLinkInNewTab() {
+            updateShareLink();
+            var url = document.getElementById('student-share-url').value;
+            if (!url) return;
+            window.open(url, '_blank', 'noopener');
+        }
+
         function copyStudentLink() {
             updateShareLink();
             var url = document.getElementById('student-share-url').value;
@@ -3281,7 +3790,7 @@
         }
 
         /* ================================================================
-         * ۱۳. منطق صفحه دانش‌آموز (قفل زمانی، جلوگیری از تکرار، دلیل غیبت)
+         * ۱۴. منطق صفحه دانش‌آموز (قفل زمانی، جلوگیری از تکرار، ارسال آنلاین)
          * ================================================================ */
         function onStudentNameInput() {
             var raw = document.getElementById('student-name-input').value;
@@ -3382,7 +3891,6 @@
         function submitStudentCheckin() {
             var winState = getWindowState();
 
-            // ۱. بررسی قفل زمانی (قبل از شروع کلاس یا بعد از ساعت قفل نهایی تا فردا)
             if (winState.phase === 'before') {
                 showToast('کلاس هنوز شروع نشده است؛ سامانه تا ساعت ' + toPersianDigits(windowStart) + ' قفل است.', 'error');
                 updateLiveTimeUI();
@@ -3399,7 +3907,6 @@
                 return;
             }
 
-            // ۲. بررسی انتخاب دانش‌آموز
             if (!selectedStudentIdForCheckin) {
                 var typed = compactPersian(document.getElementById('student-name-input').value);
                 var exact = students.filter(function(s) {
@@ -3416,7 +3923,6 @@
             var student = getStudentById(selectedStudentIdForCheckin);
             if (!student) return;
 
-            // ۳. بررسی دلیل غیبت در کلاس حضوری
             var excuseReason = '';
             if (classMode === 'inperson') {
                 var excuseInput = document.getElementById('student-excuse-input');
@@ -3428,120 +3934,111 @@
                 }
             }
 
+            if (checkedInStudentIds[student.id]) {
+                clearSelectedStudent();
+                showToast(classMode === 'inperson'
+                    ? student.firstName + ' ' + student.lastName + ' در کلاس حاضر ثبت شده است.'
+                    : 'حضور ' + student.firstName + ' ' + student.lastName + ' قبلاً ثبت شده است و امکان ثبت مجدد وجود ندارد.', 'error');
+                return;
+            }
+
+            if (classMode === 'inperson' && submittedExcuseStudentIds[student.id]) {
+                clearSelectedStudent();
+                showToast('علت غیبت این دانش‌آموز قبلاً ارسال شده است.', 'warning');
+                return;
+            }
+
             var submitBtn = document.getElementById('student-submit-btn');
             if (submitBtn) {
                 submitBtn.disabled = true;
-                submitBtn.textContent = 'در حال بررسی و ارسال به پنل معلم...';
+                submitBtn.textContent = 'در حال ارسال آنلاین به پنل معلم...';
             }
 
-            // ۴. استعلام سریع از سرور قبل از ثبت برای جلوگیری ۱۰۰٪ از ثبت تکراری توسط دیگران
-            syncStudentKnownState().then(function() {
-                if (checkedInStudentIds[student.id]) {
-                    if (submitBtn) {
-                        submitBtn.disabled = false;
-                        updateStudentModeAppearance();
-                    }
-                    clearSelectedStudent();
-                    showToast(classMode === 'inperson'
-                        ? student.firstName + ' ' + student.lastName + ' در کلاس حاضر ثبت شده است و امکان ثبت دلیل غیبت ندارد.'
-                        : 'حضور ' + student.firstName + ' ' + student.lastName + ' قبلاً ثبت شده است و امکان ثبت مجدد وجود ندارد.', 'error');
-                    return;
-                }
+            var timeFa = getCurrentTimeFa();
+            var timeEn = getCurrentTimeEn();
+            var date = getTodayJalali();
+            var title = document.getElementById('student-view-session-title').textContent;
 
-                if (classMode === 'inperson' && submittedExcuseStudentIds[student.id]) {
-                    if (submitBtn) {
-                        submitBtn.disabled = false;
-                        updateStudentModeAppearance();
-                    }
-                    clearSelectedStudent();
-                    showToast('علت غیبت این دانش‌آموز قبلاً ارسال شده است.', 'warning');
-                    return;
-                }
-
-                var timeFa = getCurrentTimeFa();
-                var timeEn = getCurrentTimeEn();
-                var date = getTodayJalali();
-                var title = document.getElementById('student-view-session-title').textContent;
-
-                // الف) حالت کلاس حضوری -> فقط ارسال دلیل غیبت به پنل معلم (ثبت حضور غیرممکن است)
-                if (classMode === 'inperson') {
-                    var excusePayload = {
-                        type: 'excuse',
-                        id: 'exc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
-                        studentId: student.id,
-                        studentName: student.firstName + ' ' + student.lastName,
-                        reason: excuseReason,
-                        time: timeFa,
-                        ts: Date.now()
-                    };
-
-                    submittedExcuseStudentIds[student.id] = 'pending';
-                    pushLocalEvent(excusePayload);
-                    if (!isStudentLockedMode) {
-                        applyIncomingEventForTeacher(excusePayload, false);
-                    }
-
-                    publishEventToCloud(excusePayload).then(function(sentOnline) {
-                        if (submitBtn) {
-                            submitBtn.disabled = false;
-                            updateStudentModeAppearance();
-                        }
-                        showStudentReceipt({
-                            isExcuse: true,
-                            student: student,
-                            reason: excuseReason,
-                            timeFa: timeFa,
-                            timeEn: timeEn,
-                            date: date,
-                            title: title,
-                            sentOnline: sentOnline
-                        });
-                    });
-                    return;
-                }
-
-                // ب) حالت کلاس مجازی -> ثبت حضور (به‌موقع یا با تاخیر)
-                var finalStatus = 'present';
-                var note = '';
-                var latestWin = getWindowState();
-                if (latestWin.phase === 'late') {
-                    finalStatus = 'late';
-                    note = formatLateDurationFa(latestWin.lateMinutes);
-                }
-
-                var checkinPayload = {
-                    type: 'checkin',
-                    id: 'chk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+            if (classMode === 'inperson') {
+                var excusePayload = {
+                    type: 'excuse',
+                    id: 'exc_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
                     studentId: student.id,
                     studentName: student.firstName + ' ' + student.lastName,
-                    status: finalStatus,
+                    reason: excuseReason,
                     time: timeFa,
-                    note: note,
+                    nonce: sessionNonce,
+                    dayKey: getTodayDayKey(),
                     ts: Date.now()
                 };
 
-                checkedInStudentIds[student.id] = true;
-                pushLocalEvent(checkinPayload);
+                submittedExcuseStudentIds[student.id] = 'pending';
+                pushLocalEvent(excusePayload);
                 if (!isStudentLockedMode) {
-                    setStudentStatus(student.id, finalStatus, 'لینک غیرحضوری', note, true);
+                    applyIncomingEventForTeacher(excusePayload, false);
                 }
 
-                publishEventToCloud(checkinPayload).then(function(sentOnline) {
+                publishEventToAllChannels(excusePayload, true).then(function(sentOnline) {
                     if (submitBtn) {
                         submitBtn.disabled = false;
                         updateStudentModeAppearance();
                     }
                     showStudentReceipt({
-                        isExcuse: false,
+                        isExcuse: true,
                         student: student,
-                        finalStatus: finalStatus,
-                        note: note,
+                        reason: excuseReason,
                         timeFa: timeFa,
                         timeEn: timeEn,
                         date: date,
                         title: title,
                         sentOnline: sentOnline
                     });
+                });
+                return;
+            }
+
+            var finalStatus = 'present';
+            var note = '';
+            var latestWin = getWindowState();
+            if (latestWin.phase === 'late') {
+                finalStatus = 'late';
+                note = formatLateDurationFa(latestWin.lateMinutes);
+            }
+
+            var checkinPayload = {
+                type: 'checkin',
+                id: 'chk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 8),
+                studentId: student.id,
+                studentName: student.firstName + ' ' + student.lastName,
+                status: finalStatus,
+                time: timeFa,
+                note: note,
+                nonce: sessionNonce,
+                dayKey: getTodayDayKey(),
+                ts: Date.now()
+            };
+
+            checkedInStudentIds[student.id] = true;
+            pushLocalEvent(checkinPayload);
+            if (!isStudentLockedMode) {
+                setStudentStatus(student.id, finalStatus, 'لینک غیرحضوری', note, true);
+            }
+
+            publishEventToAllChannels(checkinPayload, true).then(function(sentOnline) {
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    updateStudentModeAppearance();
+                }
+                showStudentReceipt({
+                    isExcuse: false,
+                    student: student,
+                    finalStatus: finalStatus,
+                    note: note,
+                    timeFa: timeFa,
+                    timeEn: timeEn,
+                    date: date,
+                    title: title,
+                    sentOnline: sentOnline
                 });
             });
         }
@@ -3562,10 +4059,10 @@
             if (badgeEl) {
                 if (info.sentOnline) {
                     badgeEl.className = 'pill pill-emerald';
-                    badgeEl.textContent = '🟢 ارسال آنلاین به پنل معلم با موفقیت انجام شد.';
+                    badgeEl.textContent = '🟢 ارسال آنلاین به پنل معلم با موفقیت تایید شد.';
                 } else {
                     badgeEl.className = 'pill pill-amber';
-                    badgeEl.textContent = '⚠️ به دلیل ضعف اینترنت، متن رسید زیر را کپی و در گروه ارسال کنید.';
+                    badgeEl.textContent = '⚠️ به دلیل محدودیت اینترنت، متن رسید زیر را کپی و در گروه ارسال کنید.';
                 }
             }
 
@@ -3608,7 +4105,7 @@
         }
 
         /* ================================================================
-         * ۱۴. تحلیل هوشمند پیام‌های کپی‌شده (شاد / ایتا / بله / فرم‌ها)
+         * ۱۵. تحلیل هوشمند پیام‌های کپی‌شده (شاد / ایتا / بله / فرم‌ها)
          * ================================================================ */
         function clearSmartPaste() {
             var el = document.getElementById('smart-paste-input');
@@ -3774,7 +4271,7 @@
         }
 
         /* ================================================================
-         * ۱۵. ویرایش اسامی کلاس
+         * ۱۶. ویرایش اسامی کلاس
          * ================================================================ */
         function renderEditStudentsList() {
             var container = document.getElementById('edit-students-list');
@@ -3816,7 +4313,7 @@
         }
 
         /* ================================================================
-         * ۱۶. راه‌اندازی اولیه برنامه
+         * ۱۷. راه‌اندازی اولیه برنامه
          * ================================================================ */
         function parseQueryParams() {
             var map = {};
@@ -3858,12 +4355,12 @@
                 if (typeof saved.windowLock === 'string' && saved.windowLock) {
                     windowLock = saved.windowLock;
                 } else {
-                    windowLock = getDefaultLockForWindow(classMode, windowStart, windowEnd);
+                    windowLock = getDefaultLockForWindow(classMode, windowStart);
                 }
                 if (saved.afterWindowAction === 'late' || saved.afterWindowAction === 'block') afterWindowAction = saved.afterWindowAction;
                 if (typeof saved.autoDetectLate === 'boolean') autoDetectLate = saved.autoDetectLate;
                 if (typeof saved.sessionTitle === 'string' && saved.sessionTitle) sessionTitle = saved.sessionTitle;
-                if (typeof saved.syncRoomId === 'string' && saved.syncRoomId) syncRoomId = sanitizeRoomId(saved.syncRoomId);
+                if (typeof saved.sessionNonce === 'string') sessionNonce = saved.sessionNonce;
                 if (typeof saved.lastResetAt === 'number') lastResetAt = saved.lastResetAt;
                 if (saved.attendanceMap && typeof saved.attendanceMap === 'object') attendanceMap = saved.attendanceMap;
                 if (saved.absenceExcuses && typeof saved.absenceExcuses === 'object') absenceExcuses = saved.absenceExcuses;
@@ -3871,7 +4368,6 @@
                 if (Array.isArray(saved.students) && saved.students.length > 0) students = saved.students;
             }
 
-            // بازسازی فهرست ثبت‌شدگان اولیه
             for (var sidKey in attendanceMap) {
                 if (Object.prototype.hasOwnProperty.call(attendanceMap, sidKey)) {
                     var r = attendanceMap[sidKey];
@@ -3896,10 +4392,11 @@
             if (params.wl) {
                 windowLock = params.wl;
             } else if (params.ws || params.cm) {
-                windowLock = getDefaultLockForWindow(classMode, windowStart, windowEnd);
+                windowLock = getDefaultLockForWindow(classMode, windowStart);
             }
             if (params.aw === 'late' || params.aw === 'block') afterWindowAction = params.aw;
             if (params.title) sessionTitle = params.title;
+            if (params.sn) sessionNonce = params.sn;
             if (params.ct && !isNaN(Number(params.ct))) urlConfigTs = Number(params.ct);
 
             var stTitleEl = document.getElementById('student-view-session-title');
@@ -3907,8 +4404,8 @@
 
             if (isStudentUrl || !document.getElementById('teacher-view')) {
                 lockToStudentOnlyView();
-                syncStudentKnownState();
-                setInterval(syncStudentKnownState, 15000);
+                startStudentLiveSync();
+                setInterval(syncStudentFromLocalAndNtfy, 20000);
                 setInterval(updateLiveTimeUI, 1000);
                 return;
             }
